@@ -393,8 +393,40 @@
       { id: uid('lv'), title: '영어 단어 특강 보충 수업', classId: 'c5', at: '2026-12-12 20:00', duration: 50, status: '종료', host: '이수진', attendees: 18 }
     ];
 
+    /* ---------- 지난 과제 기록 (11월, 대시보드 주간 추이용) ----------
+     * 위의 데이터가 바뀌지 않도록 별도 시드로 만듭니다. */
+    var rnd2 = mulberry32(20261102);
+    function between2(a, b) { return a + Math.floor(rnd2() * (b - a + 1)); }
+    var histSeeds = [
+      { title: '11월 1주차 수학 과제', cls: 'c1', due: -40, body: '교재 72~79쪽', subject: '수학', p: 0.84 },
+      { title: '영어 문법 Chapter 5 복습', cls: 'c2', due: -38, body: '수동태 워크시트 2장', subject: '영어', p: 0.86 },
+      { title: '소설 읽기 활동지', cls: 'c3', due: -33, body: '단편소설 1편 읽고 활동지 작성', subject: '국어', p: 0.87 },
+      { title: '중3 함수 심화 15문항', cls: 'c4', due: -31, body: '심화 프린트 15문항', subject: '수학', p: 0.9 },
+      { title: '11월 3주차 수학 과제', cls: 'c1', due: -26, body: '교재 80~87쪽', subject: '수학', p: 0.86 },
+      { title: '영어 독해 지문 요약', cls: 'c2', due: -24, body: '독해 지문 3개 요약 (각 3문장)', subject: '영어', p: 0.89 },
+      { title: '문법 개념 정리 노트', cls: 'c3', due: -19, body: '품사·문장 성분 개념 정리', subject: '국어', p: 0.9 },
+      { title: '11월 4주차 심화 오답노트', cls: 'c4', due: -17, body: '주간 테스트 오답 정리', subject: '수학', p: 0.92 },
+      { title: '영어 단어 Unit 6 테스트 준비', cls: 'c2', due: -12, body: 'Unit 6 단어 50개', subject: '영어', p: 0.9 }
+    ];
+    histSeeds.forEach(function (a) {
+      var due = addDays(DEMO_TODAY, a.due);
+      var created = addDays(due, -between2(4, 7));
+      var subs = {};
+      students.filter(function (s) { return s.status === '재원' && s.classIds.indexOf(a.cls) >= 0; }).forEach(function (s) {
+        if (rnd2() >= a.p) { subs[s.id] = { status: '미제출' }; return; }
+        var sub = { status: '제출', at: addDays(due, -between2(0, 3)) + ' ' + pad(between2(15, 23)) + ':' + pad(between2(0, 59)), by: rnd2() > 0.2 ? '학생' : '보호자', file: '과제_사진.jpg', note: '' };
+        if (rnd2() < 0.9) { sub.status = '피드백 완료'; sub.score = between2(70, 100); sub.feedback = feedbacks[Math.floor(rnd2() * feedbacks.length)]; }
+        subs[s.id] = sub;
+      });
+      assignments.push({
+        id: uid('a'), title: a.title, classId: a.cls, subject: a.subject, body: a.body, created: created, due: due,
+        files: [a.subject + '_과제안내.pdf'], target: '반 전체', notify: { app: true, kakao: true },
+        kakaoSentAt: created + ' 16:00', submissions: subs
+      });
+    });
+
     return {
-      version: 1, today: DEMO_TODAY, academy: academy, staff: staff, classes: classes, students: students,
+      version: 2, today: DEMO_TODAY, academy: academy, staff: staff, classes: classes, students: students,
       attendance: attendance, assignments: assignments, exams: exams, reports: reports, notices: notices,
       feeds: feeds, materials: materials, chats: chats, invoices: invoices, staffAttendance: staffAttendance,
       templates: templates, messages: messages, inquiries: inquiries, lives: lives,

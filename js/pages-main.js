@@ -91,10 +91,196 @@
     return { cnt: cnt, n: n, present: n ? Math.round(present / n * 100) : 0, absent: n ? 100 - Math.round(present / n * 100) : 0, list: list };
   }
 
+  /* ---------- 시안 구도 대시보드용 계산 ---------- */
+  var DOW = '일월화수목금토';
+  function weekStart(d) { var i = DOW.indexOf(U.dow(d)); return U.addDays(d, -((i + 6) % 7)); }
+  function attRate(from, to, cid) {
+    var p = 0, n = 0;
+    Calc.attDates().filter(function (d) { return d >= from && d <= to; }).forEach(function (d) { var r = Calc.dayCounts(d, cid); p += r.present; n += r.total - r.미체크; });
+    return n ? U.round1(p / n * 100) : null;
+  }
+  function subRate(from, to, cid) {
+    var done = 0, n = 0, today = st().today;
+    st().assignments.filter(function (a) { return a.due >= from && a.due <= to && a.due <= today && (!cid || cid === 'all' || a.classId === cid); }).forEach(function (a) {
+      Object.keys(a.submissions).forEach(function (k) { n++; if (a.submissions[k].status !== '미제출') done++; });
+    });
+    return n ? U.round1(done / n * 100) : null;
+  }
+  function headcount(date) {
+    return st().students.filter(function (x) {
+      if (x.registeredAt > date) return false;
+      if (x.status === '퇴원') return (x.leftAt || '') > date;
+      return x.status === '재원';
+    }).length;
+  }
+  function monthEnd(m) { var d = U.addDays(m + '-28', 4); return U.addDays(d.slice(0, 7) + '-01', -1); }
+  function lastWeeks(count) {
+    var ws = U.addDays(weekStart(st().today), -7), out = [];
+    for (var i = count - 1; i >= 0; i--) out.push(U.addDays(ws, -7 * i));
+    return out;
+  }
+  function spark(vals, color) {
+    var v = vals.filter(function (x) { return x != null; });
+    if (v.length < 2) return '';
+    var W = 96, H = 38, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), rg = mx - mn || 1;
+    var pts = v.map(function (x, i) { return [(i / (v.length - 1)) * (W - 6) + 3, H - 6 - ((x - mn) / rg) * (H - 14)]; });
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var last = pts[pts.length - 1];
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><path d="' + d + ' L' + last[0].toFixed(1) + ' ' + H + ' L3 ' + H + 'Z" fill="' + color + '" opacity=".12"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3" fill="' + color + '"/></svg>';
+  }
+  function minibars(vals, labels) {
+    var v = vals.map(function (x) { return x == null ? 0 : x; }), mx = Math.max.apply(null, v.concat([1])), mn = Math.min.apply(null, v.filter(function (x) { return x > 0; }).concat([mx]));
+    var base = Math.max(0, mn - (mx - mn) * 1.2 - 1);
+    var W = 96, H = 38, bw = 9, gap = (W - bw * v.length) / Math.max(1, v.length - 1);
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + v.map(function (x, i) {
+      var h = Math.max(4, ((x - base) / (mx - base || 1)) * (H - 4));
+      return '<rect x="' + (i * (bw + gap)).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (i === v.length - 1 ? '#c98a9a' : '#ead8dd') + '"><title>' + (labels ? labels[i] + ': ' : '') + x + '</title></rect>';
+    }).join('') + '</svg>';
+  }
+  function delta(v, unit, digits) {
+    if (v == null || isNaN(v)) return '<span class="kpi-d flat">비교 자료 없음</span>';
+    var r = digits === 0 ? Math.round(v) : U.round1(v);
+    if (r === 0) return '<span class="kpi-d flat">변동 없음</span>';
+    return '<span class="kpi-d ' + (r > 0 ? 'up' : 'down') + '">' + (r > 0 ? '↑ +' : '↓ ') + r + unit + '</span>';
+  }
+  function segDonut(segs, center, sub) {
+    var total = segs.reduce(function (a, s) { return a + s.value; }, 0) || 1, r = 60, c = 2 * Math.PI * r, off = 0;
+    var arcs = segs.map(function (s) {
+      var len = c * s.value / total, gap = s.value ? 2 : 0;
+      var el = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="26" stroke-dasharray="' + Math.max(0, len - gap).toFixed(1) + ' ' + c.toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 80 80)"><title>' + s.label + ': ' + s.value + '명</title></circle>';
+      off += len; return el;
+    }).join('');
+    return '<svg class="seg-donut" viewBox="0 0 160 160" role="img" aria-label="' + U.esc(sub + ' ' + center) + '">' + arcs +
+      '<text x="80" y="74" text-anchor="middle" class="sd-sub">' + sub + '</text><text x="80" y="98" text-anchor="middle" class="sd-num">' + center + '</text></svg>';
+  }
+  function ampm(t) { var h = +t.slice(0, 2), m = t.slice(3, 5); return (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + m; }
+
   P.dashboard = {
-    title: '대시보드',
+    title: '홈',
     render: function (p) {
       var s = st(), today = s.today, month = Calc.month();
+      var active = U.active(), me = U.staff(s.me.staffId) || s.staff[0];
+      var todayDow = U.dow(today);
+      var todayClasses = s.classes.filter(function (c) { return c.days.indexOf(todayDow) >= 0; });
+      var ex = Calc.latestExam();
+      var html = '';
+
+      /* ===== 1. 인사 영역 (시안의 상단 그림 + 인사말) ===== */
+      html += '<section class="d-hero"><div class="d-hero-art">' + C.Art.building(false) + '</div><div class="d-hero-text">' +
+        '<p class="hello">안녕하세요, ' + U.esc(me.name) + ' ' + U.esc(me.role) + '님 <span aria-hidden="true">👋</span></p>' +
+        '<h1>EiE 영종국제캠퍼스의<br>오늘도 <em>빛나는 성장</em>을 응원합니다.</h1>' +
+        '<div class="hero-pills"><span>오늘 수업 <b>' + todayClasses.length + '개 반</b></span>' +
+        '<button class="pill-stat" data-act="go" data-page="classes">' + I.layers + '전체 반 <b class="cnt">' + s.classes.length + '</b></button>' +
+        '<button class="pill-stat" data-act="go" data-page="students">전체 원생 <span class="stack">' + active.slice(0, 4).map(function (x) { return U.avatar(x.name, 26); }).join('') + '<span class="avatar more-av">+' + (active.length - 4) + '</span></span></button></div>' +
+        '</div></section>';
+
+      /* ===== 2. 핵심 지표 4개 ===== */
+      var months6 = []; for (var mi = 5; mi >= 0; mi--) { var dd = U.addDays(month + '-01', -mi * 30); months6.push(dd.slice(0, 7)); }
+      months6 = months6.filter(function (m, i) { return months6.indexOf(m) === i; });
+      var hc = months6.map(function (m) { return m === month ? active.length : headcount(monthEnd(m)); });
+      var weeks6 = lastWeeks(6);
+      var attW = weeks6.map(function (w) { return attRate(w, U.addDays(w, 6)); });
+      var subW = weeks6.map(function (w) { return subRate(w, U.addDays(w, 6)); });
+      var att7 = attRate(U.addDays(today, -6), today), attPrev = attRate(U.addDays(today, -13), U.addDays(today, -7));
+      var sub7 = subRate(U.addDays(today, -6), today), subPrev = subRate(U.addDays(today, -13), U.addDays(today, -7));
+      var pubExams = s.exams.filter(function (e) { return !e.adminOnly; }).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(-5);
+      var exAvg = pubExams.map(function (e) { return Calc.examOverall(e); });
+      var lastAvg = Calc.examOverall(ex), prevAvg = exAvg.length > 1 ? exAvg[exAvg.length - 2] : null;
+      function kpi(icon, label, value, unit, d, chart, page, params, title) {
+        var attrs = ''; if (params) Object.keys(params).forEach(function (k) { attrs += ' data-p_' + k + '="' + params[k] + '"'; });
+        return '<button class="card kpi" data-act="go" data-page="' + page + '"' + attrs + ' title="' + U.esc(title) + '"><span class="kpi-top"><span class="kpi-ic">' + icon + '</span><span class="kpi-l">' + label + '</span></span>' +
+          '<span class="kpi-row"><span class="kpi-v">' + value + '<small>' + unit + '</small></span>' + d + '</span><span class="kpi-chart">' + chart + '</span></button>';
+      }
+      html += '<div class="kpis">' +
+        kpi(I.users, '전체 재원생 수', active.length, '명', delta(hc[hc.length - 1] - hc[0], '명', 0) + '<span class="kpi-cap">최근 6개월</span>', spark(hc, '#a3324c'), 'students', null, '월말 재원생 수: ' + months6.map(function (m, i) { return (+m.slice(5)) + '월 ' + hc[i] + '명'; }).join(', ')) +
+        kpi(I.check, '최근 7일 출석률', att7 == null ? '-' : att7, '%', delta(att7 != null && attPrev != null ? att7 - attPrev : null, '%p') + '<span class="kpi-cap">지난주 대비</span>', spark(attW, '#3f9c74'), 'attendance', { tab: 'stats' }, '주별 출석률(최근 6주): ' + attW.join(', ')) +
+        kpi(NI_doc(), '과제 제출률', sub7 == null ? '-' : sub7, '%', delta(sub7 != null && subPrev != null ? sub7 - subPrev : null, '%p') + '<span class="kpi-cap">지난주 대비</span>', minibars(subW, weeks6.map(function (w) { return U.md(w) + ' 주'; })), 'learning', { tab: 'hw' }, '마감일이 최근 7일인 과제 기준') +
+        kpi(NI_star(), '평균 성적 (최근 시험)', lastAvg, '점', delta(prevAvg != null ? lastAvg - prevAvg : null, '점') + '<span class="kpi-cap">직전 시험 대비</span>', minibars(exAvg, pubExams.map(function (e) { return e.name; })), 'grades', { tab: 'stats' }, ex.name + ' 재원생 평균') +
+        '</div>';
+
+      /* ===== 3. 학원 운영 현황 · 성적 분포도 · 빠른 작업 ===== */
+      var trendN = p.trend === '4' ? 4 : 6;
+      var tw = weeks6.slice(-trendN);
+      var tAtt = attW.slice(-trendN), tSub = subW.slice(-trendN);
+      var trendPts = tw.map(function (w) { return { label: U.md(w) + '~' }; });
+      var lo = Math.min.apply(null, tAtt.concat(tSub).filter(function (v) { return v != null; }));
+      var floor = lo >= 80 ? 70 : 60;
+      var ticks = []; for (var t = floor; t <= 100; t += 10) ticks.push(t);
+      html += '<div class="d-row2">';
+      html += '<section class="card d-trend"><div class="card-head"><h3><span class="h-ic">' + I.chart + '</span>학원 운영 현황</h3><div class="filters"><select class="mini-sel" name="trend" data-change="dashSet" aria-label="기간 선택"><option value="6"' + (trendN === 6 ? ' selected' : '') + '>최근 6주</option><option value="4"' + (trendN === 4 ? ' selected' : '') + '>최근 4주</option></select></div></div>' +
+        '<div class="card-body"><div class="legend center-legend"><span><i style="background:#8a1c35"></i>출석률</span><span><i style="background:#b8b0b4"></i>과제 제출률</span></div>' +
+        Chart.line(trendPts, { w: 560, h: 230, min: floor, max: 100, ticks: ticks, unit: '%', tagLast: true, tagSeries0: true, tagColor: '#8a1c35', label: '주별 출석률과 과제 제출률',
+          series: [{ name: '출석률', values: tAtt.map(function (v) { return v == null ? floor : v; }), color: '#8a1c35', area: true, areaOpacity: '.10' }, { name: '과제 제출률', values: tSub.map(function (v) { return v == null ? floor : v; }), color: '#b8b0b4' }] }) +
+        '<p class="muted small chart-note">주별 집계 (월~일). 출석률은 출석·지각·보강·조퇴를 출석으로 보고, 과제 제출률은 그 주에 마감된 과제 기준입니다.</p></div></section>';
+
+      var gsel = p.dgrade || 'all';
+      var pool = active.filter(function (x) { return gsel === 'all' || String(x.grade) === gsel; });
+      var avgs = pool.map(function (x) { return Calc.examAvg(ex, x.id); }).filter(function (v) { return v != null; });
+      var bands = [
+        { label: '90점 이상', test: function (v) { return v >= 90; }, color: '#6c1428' },
+        { label: '80~90점', test: function (v) { return v >= 80 && v < 90; }, color: '#a3324c' },
+        { label: '70~80점', test: function (v) { return v >= 70 && v < 80; }, color: '#d08a9b' },
+        { label: '70점 미만', test: function (v) { return v < 70; }, color: '#efd3da' }
+      ].map(function (b) { b.value = avgs.filter(b.test).length; return b; });
+      var poolAvg = avgs.length ? U.round1(U.avg(avgs)) : 0;
+      html += '<section class="card d-dist"><div class="card-head"><h3><span class="h-ic">' + NI_star() + '</span>성적 분포도</h3><div class="filters"><select class="mini-sel" name="dgrade" data-change="dashSet" aria-label="학년 선택"><option value="all">전체 학년</option>' + ['1', '2', '3'].map(function (g) { return '<option value="' + g + '"' + (gsel === g ? ' selected' : '') + '>중' + g + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="dist-body" data-act="go" data-page="grades" data-p_tab="stats">' + segDonut(bands, poolAvg + '점', '평균 성적') +
+        '<ul class="dist-legend">' + bands.map(function (b) { return '<li><i style="background:' + b.color + '"></i><span>' + b.label + '</span><b>' + (avgs.length ? U.round1(b.value / avgs.length * 100) : 0) + '%</b></li>'; }).join('') + '</ul></div>' +
+        '<p class="muted small dist-note">' + U.esc(ex.name) + ' · ' + avgs.length + '명 기준</p></section>';
+
+      html += '<section class="card d-quick"><div class="card-head"><h3><span class="h-ic">' + I.users + '</span>빠른 작업</h3></div><div class="quick">' +
+        quick('성적 입력하기', 'grades', null, NI_pen(), true) +
+        quick('학생 관리하기', 'students', null, I.users) +
+        quick('수업 일정 확인', 'classes', null, I.check) +
+        quick('통계 리포트 보기', 'stats', null, I.chart) +
+        '</div></section>';
+      html += '</div>';
+
+      /* ===== 4. 최근 공지사항 · 수업 현황 · 학부모 알림 현황 ===== */
+      var notices = s.notices.filter(function (n) { return !n.reservedAt; }).slice(0, 4);
+      html += '<div class="d-row3">';
+      html += '<section class="card d-notices"><div class="card-head"><h3><span class="h-ic">' + I.megaphone + '</span>최근 공지사항</h3><span class="more" data-act="go" data-page="notices">더보기 ›</span></div><ul class="n-list">' +
+        notices.map(function (n) { return '<li data-act="go" data-page="notices" data-p_open="' + n.id + '"><span class="n-tag' + (n.pinned ? ' must' : '') + '">' + (n.pinned ? '필독' : '공지') + '</span><span class="n-t">' + U.esc(n.title) + '</span><span class="n-d">' + U.md(n.date).replace('.', '.') + '</span></li>'; }).join('') +
+        '</ul></section>';
+
+      var now = U.nowTime(), sorted = todayClasses.slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+      var cur = sorted.filter(function (c) { var tt = c.time.split(' ~ '); return tt[0] <= now && now < tt[1]; })[0];
+      var next = sorted.filter(function (c) { return c.time.split(' ~ ')[0] > now; })[0];
+      var show = cur || next || sorted[0], state = cur ? ['현재 진행 중', 'live'] : next ? ['다음 수업', 'next'] : ['오늘 수업 종료', 'done'];
+      var weekCount = s.classes.reduce(function (a, c) { return a + c.days.length; }, 0);
+      html += '<section class="card d-class"><div class="card-head"><h3><span class="h-ic">' + I.check + '</span>수업 현황</h3><span class="more" data-act="go" data-page="classes">더보기 ›</span></div><div class="cls-now">' +
+        '<div class="cls-photo">' + C.Art.classroom() + '</div>' +
+        (show ? '<div class="cls-info"><span class="cls-badge ' + state[1] + '">' + state[0] + '</span><b>' + U.esc(show.name) + ' <small>' + U.esc(show.subject) + '</small></b><span>' + ampm(show.time.split(' ~ ')[0]) + ' ~ ' + ampm(show.time.split(' ~ ')[1]).replace(/^오[전후] /, '') + '</span><span>' + U.esc(show.room) + ' · ' + U.esc(U.staff(show.teacherId).name) + ' 선생님</span></div>' +
+          '<button class="round-btn" data-act="go" data-page="attendance" data-p_tab="check" data-p_cls="' + show.id + '" aria-label="' + U.esc(show.name) + ' 출석부 열기">→</button>' : '<div class="cls-info"><b>오늘 수업이 없습니다</b></div>') +
+        '</div><div class="cls-pill">' + I.layers + ' 이번 주 수업 총 ' + weekCount + '건 · 오늘 ' + todayClasses.length + '개 반</div></section>';
+
+      var joinedP = active.filter(function (x) { return x.parentJoined; }).length;
+      var monthMsgs = s.messages.filter(function (m) { return m.at.slice(0, 7) === month && m.status === '발송 완료'; }).reduce(function (a, m) { return a + (m.count || 0); }, 0);
+      var clsRates = s.classes.filter(function (c) { return U.inClass(c.id).length; }).map(function (c) { var l = U.inClass(c.id); return Math.round(l.filter(function (x) { return x.parentJoined; }).length / l.length * 100); });
+      html += '<section class="card d-parent"><div class="card-head"><h3><span class="h-ic">' + I.users + '</span>학부모 알림 현황</h3><span class="more" data-act="go" data-page="messages" data-p_tab="log">더보기 ›</span></div>' +
+        '<div class="pa-top"><div><div class="pa-v">' + U.num(joinedP) + '<small>명</small></div><div class="pa-l">학부모 앱 이용 중 <span class="kpi-d up">가입률 ' + Math.round(joinedP / (active.length || 1) * 100) + '%</span></div><div class="pa-l muted">이번 달 알림 ' + U.num(monthMsgs) + '건 발송</div></div>' + minibars(clsRates, s.classes.filter(function (c) { return U.inClass(c.id).length; }).map(function (c) { return c.name + ' 가입률(%)'; })) + '</div>' +
+        '<button class="pa-cta" data-act="go" data-page="parent">' + I.phone + '<span><b>학부모 앱을 통해</b>더 편리하게 소식을 전달하세요!</span><span class="chev-r">›</span></button></section>';
+      html += '</div>';
+
+      /* ===== 5. 오늘의 학원 운영 (기존 홈 기능을 모두 그대로 둠) ===== */
+      html += '<div class="sec-head"><h2>오늘의 학원 운영</h2><p>날짜별 일정, 과제 마감, 출석률, 성적 상위 학생, 오늘 할 일을 이어서 확인합니다.</p></div>';
+      html += legacy(p);
+      return html;
+
+      function quick(label, page, params, icon, primary) {
+        var attrs = ''; if (params) Object.keys(params).forEach(function (k) { attrs += ' data-p_' + k + '="' + params[k] + '"'; });
+        return '<button class="q-btn' + (primary ? ' primary' : '') + '" data-act="go" data-page="' + page + '"' + attrs + '><span class="q-ic">' + icon + '</span><span class="q-l">' + label + '</span><span class="q-ar">→</span></button>';
+      }
+    }
+  };
+  function NI_doc() { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4"/><path d="m9 14 2 2 4-4"/></svg>'; }
+  function NI_star() { return '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.8-4.6 4.4 1.1 6.3L12 17.1l-5.6 3 1.1-6.3L2.9 9.4l6.3-.8z"/></svg>'; }
+  function NI_pen() { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'; }
+
+  /* ---------- 기존 홈 위젯 (2차 디자인의 기능 전부) ---------- */
+  function legacy(p) {
+    var s = st(), today = s.today, month = Calc.month();
       var active = U.active(), me = U.staff(s.me.staffId) || s.staff[0];
       var todayDow = U.dow(today);
       var todayClasses = s.classes.filter(function (c) { return c.days.indexOf(todayDow) >= 0; });
@@ -143,16 +329,23 @@
       var notJoined = active.filter(function (x) { return !x.parentJoined; }).length;
       var inquiries = s.inquiries.filter(function (q) { return !q.done; }).length;
 
-      var html = '';
-      // 환영 머리말
-      html += '<div class="welcome"><div><h1>환영합니다, ' + U.esc(me.name) + ' ' + U.esc(me.role) + '님! <span aria-hidden="true">🎉</span></h1>' +
-        '<p>' + U.fmtDate(today) + ' · 오늘 수업 ' + todayClasses.length + '개 반<br>출석, 과제 알림, 성적을 한 화면에서 관리하세요.</p></div>' +
-        '<div class="welcome-right">' +
-        '<button class="pill-stat" data-act="go" data-page="classes">' + I.layers + '전체 반 <b class="cnt">' + s.classes.length + '</b></button>' +
-        '<button class="pill-stat" data-act="go" data-page="students">전체 원생 <span class="stack">' + active.slice(0, 4).map(function (x) { return U.avatar(x.name, 28); }).join('') + '<span class="avatar more-av">+' + (active.length - 4) + '</span></span></button>' +
-        '</div></div>';
+      var html = '<div class="dash">';
+      // 날짜 줄
+      var ev = eventsOf(sel);
+      var dayRec = s.attendance[sel] ? Calc.dayCounts(sel) : null;
+      html += '<section class="card d-date"><div class="date-strip"><div class="date-today"><b>오늘 날짜</b><span>' + U.fmtDate(today).replace(/ \(.\)$/, '') + '</span></div><div class="days">' +
+        days.map(function (d) {
+          var e = eventsOf(d), dw = U.dow(d), we = dw === '토' || dw === '일';
+          var mark = e.exams.length || e.hw.length;
+          return '<button class="day' + (d === sel ? ' sel' : '') + '" data-act="dashDay" data-d="' + d + '" aria-label="' + U.fmtDate(d) + '"><span class="dw">' + dw + '</span><span class="dn' + (d === today ? ' today' : we ? ' weekend' : '') + '">' + (+d.slice(8)) + (mark ? '<i class="ev"></i>' : '') + '</span></button>';
+        }).join('') + '</div></div>' +
+        '<div class="day-detail"><b>' + U.fmtDate(sel) + (sel === today ? ' · 오늘' : '') + '</b><ul>' +
+        (ev.classes.length ? '<li><span class="tag">수업</span>' + ev.classes.map(function (c) { return U.esc(c.name) + ' ' + c.time.split(' ~ ')[0]; }).join(', ') + '</li>' : '<li><span class="tag">수업</span>수업 없음</li>') +
+        ev.hw.map(function (a) { return '<li class="clickable" data-act="hwOpen" data-id="' + a.id + '"><span class="tag tag-hw">과제 마감</span>' + U.esc(U.cls(a.classId).name) + ' · ' + U.esc(a.title) + '</li>'; }).join('') +
+        ev.exams.map(function (e) { return '<li class="clickable" data-act="go" data-page="grades" data-p_exam="' + e.id + '"><span class="tag tag-ex">시험</span>' + U.esc(e.name) + '</li>'; }).join('') +
+        (dayRec ? '<li class="clickable" data-act="go" data-page="attendance" data-p_tab="status" data-p_date="' + sel + '"><span class="tag tag-att">출석</span>' + dayRec.present + '명 출석 · 결석 ' + dayRec.결석 + '명 · 출석률 ' + dayRec.rate + '%</li>' : '') +
+        '</ul></div></section>';
 
-      html += '<div class="dash">';
       // 학생 성취도
       html += '<section class="card d-perf"><div class="card-head"><h3>학생 성취도</h3><button class="see-more" data-act="go" data-page="grades">자세히 보기</button></div>' +
         '<div class="perf-top">' + gDonut(overall, 128) + '<div class="perf-text"><div class="perf-title">' + U.esc(ex.name) + '</div><div class="perf-sub">재원생 전체 평균 점수 (100점 만점)</div>' +
@@ -182,27 +375,6 @@
         (hws.length ? hws.map(function (a) { var h = hwStatus(a); return '<tr class="clickable" data-act="hwOpen" data-id="' + a.id + '"><td><b>' + U.esc(U.cls(a.classId).name) + '</b></td><td class="ell">' + U.esc(a.title) + '</td><td class="nowrap">' + U.fmtDate(a.due) + '</td><td class="num">' + h.done + '/' + h.n + '</td><td><span class="st ' + h.cls + '">' + h.label + '</span></td></tr>'; }).join('') : '<tr><td colspan="5">' + UI.empty('과제가 없습니다.') + '</td></tr>') +
         '</tbody></table></div></section>';
 
-      // 공지 게시판
-      html += '<section class="card d-notice"><div class="card-head"><h3>공지 게시판</h3><span class="more" data-act="go" data-page="notices">더보기 ›</span></div><div class="nb">' +
-        notices.map(function (n) { return '<button class="nb-item" data-act="go" data-page="notices" data-p_open="' + n.id + '"><span class="grow"><span class="nb-t"><b>' + (n.pinned ? '필독' : '공지') + ':</b> ' + U.esc(n.title) + '</span><small>' + U.fmtDate(n.date) + '</small></span>' + '<span class="chev-r">›</span></button>'; }).join('') +
-        '</div></section>';
-
-      // 날짜 줄
-      var ev = eventsOf(sel);
-      var dayRec = s.attendance[sel] ? Calc.dayCounts(sel) : null;
-      html += '<section class="card d-date"><div class="date-strip"><div class="date-today"><b>오늘 날짜</b><span>' + U.fmtDate(today).replace(/ \(.\)$/, '') + '</span></div><div class="days">' +
-        days.map(function (d) {
-          var e = eventsOf(d), dw = U.dow(d), we = dw === '토' || dw === '일';
-          var mark = e.exams.length || e.hw.length;
-          return '<button class="day' + (d === sel ? ' sel' : '') + '" data-act="dashDay" data-d="' + d + '" aria-label="' + U.fmtDate(d) + '"><span class="dw">' + dw + '</span><span class="dn' + (d === today ? ' today' : we ? ' weekend' : '') + '">' + (+d.slice(8)) + (mark ? '<i class="ev"></i>' : '') + '</span></button>';
-        }).join('') + '</div></div>' +
-        '<div class="day-detail"><b>' + U.fmtDate(sel) + (sel === today ? ' · 오늘' : '') + '</b><ul>' +
-        (ev.classes.length ? '<li><span class="tag">수업</span>' + ev.classes.map(function (c) { return U.esc(c.name) + ' ' + c.time.split(' ~ ')[0]; }).join(', ') + '</li>' : '<li><span class="tag">수업</span>수업 없음</li>') +
-        ev.hw.map(function (a) { return '<li class="clickable" data-act="hwOpen" data-id="' + a.id + '"><span class="tag tag-hw">과제 마감</span>' + U.esc(U.cls(a.classId).name) + ' · ' + U.esc(a.title) + '</li>'; }).join('') +
-        ev.exams.map(function (e) { return '<li class="clickable" data-act="go" data-page="grades" data-p_exam="' + e.id + '"><span class="tag tag-ex">시험</span>' + U.esc(e.name) + '</li>'; }).join('') +
-        (dayRec ? '<li class="clickable" data-act="go" data-page="attendance" data-p_tab="status" data-p_date="' + sel + '"><span class="tag tag-att">출석</span>' + dayRec.present + '명 출석 · 결석 ' + dayRec.결석 + '명 · 출석률 ' + dayRec.rate + '%</li>' : '') +
-        '</ul></div></section>';
-
       // 오늘 할 일
       html += '<section class="card d-todo"><div class="card-head"><h3>오늘 할 일</h3></div><div class="card-body"><ul class="list">' +
         todo('피드백 대기 과제', pendingSubs + '건', 'learning', 'blue') +
@@ -211,7 +383,27 @@
         todo('학원 페이지 상담 문의', inquiries + '건', 'settings', 'purple', { tab: 'promo' }) +
         '</ul><div class="row mt-s"><button class="btn primary sm" data-act="go" data-page="attendance" data-p_tab="check">' + I.check + ' 출석 체크</button><button class="btn sm" data-act="go" data-page="desk">' + I.keypad + ' 데스크 출석</button></div></div></section>';
       html += '</div>';
+      html += '<div class="card banner mt"><div style="flex:1"><div class="row" style="gap:8px;margin-bottom:6px"><img src="img/eie-logo.png" alt="EiE" style="height:22px;width:auto"><b>영종국제캠퍼스 학부모 앱</b></div><h3>학부모도 더 편리하게,<br>우리 아이의 학습을 함께해요!</h3><p class="muted">출결, 과제, 성적까지 모바일로 간편하게 확인합니다.</p>' +
+        '<div class="row mt-s"><span class="store-btn"> App Store</span><span class="store-btn">▶ Google Play</span><button class="btn soft" data-act="go" data-page="parent">' + I.phone + ' 학부모 앱 화면 보기</button></div></div></div>';
+      return html;
 
+      function todo(label, value, page, tone, params) {
+        var attrs = '';
+        if (params) Object.keys(params).forEach(function (k) { attrs += ' data-p_' + k + '="' + params[k] + '"'; });
+        return '<li style="cursor:pointer" data-act="go" data-page="' + page + '"' + attrs + '><span class="bullet" style="background:var(--' + tone + ')"></span><span class="grow">' + label + '</span><b>' + value + '</b><span class="muted">›</span></li>';
+      }
+  }
+
+  /* =========================================================
+   * 통계 분석 · 운영 현황 (기존 홈의 '운영 현황 PLUS'를 옮겨 온 화면)
+   * ========================================================= */
+  P.stats = {
+    title: '운영 현황',
+    render: function () {
+      var s = st(), today = s.today, month = Calc.month(), active = U.active();
+      var unpaidList = s.invoices.filter(function (i) { return i.month === month && i.status === '미납'; });
+      var html = '<div class="page-head"><div><h1>운영 현황 ' + UI.plusTag() + '</h1><p>데이터를 따로 가공하지 않고 학원 현황을 한눈에 확인합니다. 출석·성적 통계는 왼쪽 메뉴의 통계 분석에서 이어서 볼 수 있습니다.</p></div>' +
+        '<div class="actions"><button class="btn" data-act="go" data-page="attendance" data-p_tab="stats">출석 통계</button><button class="btn" data-act="go" data-page="grades" data-p_tab="stats">성적 통계</button></div></div>';
       // 운영 현황 (경영 대시보드)
       var dates = Calc.attDates().slice(-7);
       var trend = dates.map(function (d) { return { label: U.dow(d) + ' ' + U.md(d), value: Calc.dayCounts(d).rate }; });
@@ -223,7 +415,6 @@
       var paused = s.students.filter(function (x) { return x.status === '휴원'; }).length;
       var classBars = s.classes.map(function (c) { return { label: c.name.replace('학년 ', '-').replace(' 특강', '').replace('반', ''), value: U.inClass(c.id).length, color: c.color }; });
 
-      html += '<div class="sec-head"><h2>운영 현황 ' + UI.plusTag() + '</h2><p>데이터를 따로 가공하지 않고 학원 현황을 한눈에 확인합니다.</p></div>';
       html += '<div class="grid g-wide">' +
         '<div class="card"><div class="card-head"><h3>주간 출석률 추이</h3><span class="more" data-act="go" data-page="attendance" data-p_tab="stats">출석 통계 ›</span></div><div class="card-body">' + Chart.line(trend, { unit: '%', area: true, tagLast: true, min: 60, ticks: [60, 70, 80, 90, 100], label: '최근 7일 출석률' }) + '</div></div>' +
         '<div class="card"><div class="card-head"><h3>재원생 현황</h3><span class="more" data-act="go" data-page="students">원생 목록 ›</span></div><div class="card-body"><div class="kv">' +
@@ -238,15 +429,23 @@
           '<div class="kv" style="flex:1"><div class="k">청구</div><div class="v" style="font-size:15px">' + U.won(billed) + '</div><div class="k">수납</div><div class="v" style="font-size:15px;color:var(--green)">' + U.won(paid) + '</div><div class="k">미납</div><div class="v" style="font-size:15px;color:var(--red)">' + unpaidList.length + '건</div></div></div></div></div>') +
         '</div>';
 
-      html += '<div class="card banner mt"><div style="flex:1"><div class="row" style="gap:8px;margin-bottom:6px"><span class="brand-mark" style="width:26px;height:26px;font-size:14px">E</span><b>EiE 영종국제캠퍼스 학부모 앱</b></div><h3>학부모도 더 편리하게,<br>우리 아이의 학습을 함께해요!</h3><p class="muted">출결, 과제, 성적까지 모바일로 간편하게 확인합니다.</p>' +
-        '<div class="row mt-s"><span class="store-btn"> App Store</span><span class="store-btn">▶ Google Play</span><button class="btn soft" data-act="go" data-page="parent">' + I.phone + ' 학부모 앱 화면 보기</button></div></div></div>';
-      return html;
 
-      function todo(label, value, page, tone, params) {
-        var attrs = '';
-        if (params) Object.keys(params).forEach(function (k) { attrs += ' data-p_' + k + '="' + params[k] + '"'; });
-        return '<li style="cursor:pointer" data-act="go" data-page="' + page + '"' + attrs + '><span class="bullet" style="background:var(--' + tone + ')"></span><span class="grow">' + label + '</span><b>' + value + '</b><span class="muted">›</span></li>';
-      }
+      // 과목별 평균 추이 + 월말 재원생 추이
+      var pub = s.exams.filter(function (e) { return !e.adminOnly; }).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var subs = ['국어', '수학', '영어'], colors = ['#8a1c35', '#c98a9a', '#6b5a8e'];
+      var series = subs.map(function (sub, i) {
+        return { name: sub, color: colors[i], values: pub.map(function (e) {
+          var v = active.map(function (x) { var r = e.scores[x.id]; return r && r[sub] != null && r[sub] !== '' ? +r[sub] : null; }).filter(function (v) { return v != null; });
+          return v.length ? Math.round(U.avg(v)) : 0; }) };
+      });
+      var mlist = []; for (var i = 5; i >= 0; i--) { var m = U.addDays(month + '-01', -i * 30).slice(0, 7); if (mlist.indexOf(m) < 0) mlist.push(m); }
+      var hc = mlist.map(function (m) { return { label: (+m.slice(5)) + '월', value: m === month ? active.length : headcount(monthEnd(m)), color: m === month ? '#8a1c35' : '#d9b3bd' }; });
+      html += '<div class="grid g2 mt">' +
+        '<div class="card"><div class="card-head"><h3>과목별 평균 점수 추이</h3><span class="more" data-act="go" data-page="grades" data-p_tab="stats">성적 통계 ›</span></div><div class="card-body"><div class="legend">' + subs.map(function (x, i) { return '<span><i style="background:' + colors[i] + '"></i>' + x + '</span>'; }).join('') + '</div>' +
+        Chart.line(pub.map(function (e) { return { label: e.name.replace(' 기말 대비 모의평가', ' 모의').replace(' 월말평가', '') }; }), { w: 520, h: 220, min: 50, max: 100, ticks: [50, 60, 70, 80, 90, 100], label: '과목별 평균 점수 추이', series: series }) + '</div></div>' +
+        '<div class="card"><div class="card-head"><h3>월말 재원생 수 (최근 6개월)</h3><span class="more" data-act="go" data-page="students">원생 목록 ›</span></div><div class="card-body">' + Chart.bars(hc, { w: 520, h: 220, label: '월말 재원생 수' }) + '</div></div>' +
+        '</div>';
+      return html;
     }
   };
   A.dashSet = function (el) { var o = {}; o[el.name] = el.value; C.Router.set(o); };
@@ -729,7 +928,7 @@
     title: '데스크 출석', nav: 'attendance',
     render: function () {
       return '<div class="row no-print" style="margin:6px 0"><button class="btn sm" data-act="go" data-page="attendance">← 출결 관리로</button><span class="muted small">학원 입구 태블릿에 띄워 두는 화면입니다. 예시 번호: <b>' + U.active().slice(0, 3).map(function (x) { return (x.phone || x.parentPhone).slice(-4); }).join(', ') + '</b></span></div>' +
-        '<div class="kiosk"><div class="kiosk-box"><div class="row" style="justify-content:center;gap:8px"><span class="brand-mark">E</span><h2>' + U.esc(st().academy.name) + '</h2></div>' +
+        '<div class="kiosk"><div class="kiosk-box"><div class="row" style="justify-content:center;gap:8px"><img src="img/eie-wordmark-white.png" alt="EiE" style="height:24px;width:auto"><h2>' + U.esc(st().academy.name) + '</h2></div>' +
         '<div class="kiosk-time" id="kclock">' + U.nowTime() + '</div><div style="opacity:.7">휴대폰 번호 뒤 4자리를 눌러 주세요</div>' +
         '<div class="pin" id="pin">' + [0, 1, 2, 3].map(function (i) { return '<span>' + (pin[i] ? '•' : '') + '</span>'; }).join('') + '</div>' +
         '<div class="keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button data-act="deskKey" data-k="' + n + '">' + n + '</button>'; }).join('') +

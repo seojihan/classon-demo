@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'eie-yeongjong-demo-v1';
+  var KEY = 'eie-yeongjong-demo-v2';
   var D = window.ClassOnData;
 
   /* ---------------- 저장소 (localStorage) ---------------- */
@@ -12,8 +12,9 @@
     state: null,
     load: function () {
       try {
+        localStorage.removeItem('eie-yeongjong-demo-v1');
         var raw = localStorage.getItem(KEY);
-        if (raw) { this.state = JSON.parse(raw); if (this.state && this.state.version === 1) { (this.state.classes || []).forEach(function (c) { if (c.color === '#5b5ce6' || c.color === '#7a2ff2') c.color = '#a31f34'; }); return; } }
+        if (raw) { this.state = JSON.parse(raw); if (this.state && this.state.version === 2) { (this.state.classes || []).forEach(function (c) { if (c.color === '#5b5ce6' || c.color === '#7a2ff2') c.color = '#a31f34'; }); return; } }
       } catch (e) { /* 무시하고 새로 생성 */ }
       this.state = D.generate();
       this.save();
@@ -238,15 +239,15 @@
       var series = opts.series || [{ values: points.map(function (p) { return p.value; }), color: 'var(--primary)' }];
       var lines = series.map(function (s) {
         var d = s.values.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
-        var area = opts.area && series.length === 1 ? '<path d="' + d + ' L' + x(s.values.length - 1) + ' ' + y(min) + ' L' + x(0) + ' ' + y(min) + 'Z" fill="' + s.color + '" opacity=".08"/>' : '';
-        var dots = s.values.map(function (v, i) { return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="4" fill="#fff" stroke="' + s.color + '" stroke-width="2.4"><title>' + points[i].label + ': ' + v + (opts.unit || '') + '</title></circle>'; }).join('');
+        var area = (opts.area && series.length === 1) || s.area ? '<path d="' + d + ' L' + x(s.values.length - 1) + ' ' + y(min) + ' L' + x(0) + ' ' + y(min) + 'Z" fill="' + s.color + '" opacity="' + (s.areaOpacity || '.08') + '"/>' : '';
+        var dots = s.values.map(function (v, i) { return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="4" fill="#fff" stroke="' + s.color + '" stroke-width="2.4"><title>' + (s.name ? s.name + ' · ' : '') + points[i].label + ': ' + v + (opts.unit || '') + '</title></circle>'; }).join('');
         return area + '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linejoin="round"/>' + dots;
       }).join('');
       var labels = points.map(function (p, i) { return '<text x="' + x(i) + '" y="' + (H - 8) + '" class="axis" text-anchor="middle">' + U.esc(p.label) + '</text>'; }).join('');
       var lastTag = '';
-      if (opts.tagLast && series.length === 1) {
+      if (opts.tagLast && (series.length === 1 || opts.tagSeries0)) {
         var lv = series[0].values[series[0].values.length - 1], li = series[0].values.length - 1;
-        lastTag = '<g transform="translate(' + x(li) + ',' + (y(lv) - 16) + ')"><rect x="-22" y="-12" width="44" height="20" rx="10" fill="#772b35"/><text y="2" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + lv + (opts.unit || '') + '</text></g>';
+        lastTag = '<g transform="translate(' + x(li) + ',' + (y(lv) - 16) + ')"><rect x="-24" y="-12" width="48" height="20" rx="6" fill="' + (opts.tagColor || '#772b35') + '"/><text y="2" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + lv + (opts.unit || '') + '</text></g>';
       }
       return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + U.esc(opts.label || '추이 차트') + '">' + grid + lines + labels + lastTag + '</svg>';
     },
@@ -310,7 +311,10 @@
     render: function () {
       var r = Router.parse();
       if (!Pages[r.page]) r = { page: 'dashboard', params: {} };
+      var changed = Router.current.page !== r.page;
       Router.current = r;
+      document.body.setAttribute('data-page', r.page);
+      if (changed) { UI.close(); window.scrollTo(0, 0); } // 다른 화면으로 가면 열린 창을 닫음
       var page = Pages[r.page];
       var view = document.getElementById('view');
       view.innerHTML = page.render(r.params);
