@@ -1,10 +1,10 @@
 /* =========================================================
- * 클래스온 공통 모듈: 저장소, 유틸, UI 컴포넌트, 차트, 라우터
+ * 학원 관리 데모 공통 모듈: 저장소, 유틸, UI 컴포넌트, 차트, 라우터
  * ========================================================= */
 (function () {
   'use strict';
 
-  var KEY = 'classon-demo-v1';
+  var KEY = 'eie-yeongjong-demo-v1';
   var D = window.ClassOnData;
 
   /* ---------------- 저장소 (localStorage) ---------------- */
@@ -13,7 +13,7 @@
     load: function () {
       try {
         var raw = localStorage.getItem(KEY);
-        if (raw) { this.state = JSON.parse(raw); if (this.state && this.state.version === 1) { (this.state.classes || []).forEach(function (c) { if (c.color === '#5b5ce6') c.color = '#7a2ff2'; }); return; } }
+        if (raw) { this.state = JSON.parse(raw); if (this.state && this.state.version === 1) { (this.state.classes || []).forEach(function (c) { if (c.color === '#5b5ce6' || c.color === '#7a2ff2') c.color = '#a31f34'; }); return; } }
       } catch (e) { /* 무시하고 새로 생성 */ }
       this.state = D.generate();
       this.save();
@@ -54,7 +54,7 @@
     displayName: function (s) { return s.adminName || s.name; },
     initial: function (name) { return (name || '?').slice(-2); },
     color: function (seed) {
-      var colors = ['#7a2ff2', '#22b07d', '#f59f3a', '#e5484d', '#0ea5e9', '#8b5cf6', '#ec4899', '#14b8a6'];
+      var colors = ['#a31f34', '#22b07d', '#f59f3a', '#e5484d', '#0ea5e9', '#6b5a8e', '#ec4899', '#14b8a6'];
       var h = 0; for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
       return colors[h % colors.length];
     },
@@ -246,7 +246,7 @@
       var lastTag = '';
       if (opts.tagLast && series.length === 1) {
         var lv = series[0].values[series[0].values.length - 1], li = series[0].values.length - 1;
-        lastTag = '<g transform="translate(' + x(li) + ',' + (y(lv) - 16) + ')"><rect x="-22" y="-12" width="44" height="20" rx="10" fill="#2b2f77"/><text y="2" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + lv + (opts.unit || '') + '</text></g>';
+        lastTag = '<g transform="translate(' + x(li) + ',' + (y(lv) - 16) + ')"><rect x="-22" y="-12" width="44" height="20" rx="10" fill="#772b35"/><text y="2" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + lv + (opts.unit || '') + '</text></g>';
       }
       return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + U.esc(opts.label || '추이 차트') + '">' + grid + lines + labels + lastTag + '</svg>';
     },
@@ -254,7 +254,7 @@
       opts = opts || {};
       var r = 54, c = 2 * Math.PI * r, size = opts.size || 150;
       return '<svg class="donut" viewBox="0 0 140 140" width="' + size + '" height="' + size + '" role="img" aria-label="' + pct + '%">' +
-        '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#eeeaf5" stroke-width="13"/>' +
+        '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#f5eaeb" stroke-width="13"/>' +
         '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + (opts.color || 'var(--primary)') + '" stroke-width="13" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 70 70)"/>' +
         '<text x="70" y="72" text-anchor="middle" class="donut-num">' + pct + '%</text>' +
         '<text x="70" y="94" text-anchor="middle" class="donut-label">' + (opts.label || '') + '</text></svg>';
@@ -317,7 +317,7 @@
       view.scrollTop = 0;
       if (page.mount) page.mount(view, r.params);
       if (window.ClassOn && window.ClassOn.buildNav) window.ClassOn.buildNav();
-      document.title = page.title + ' · 클래스온';
+      document.title = page.title + ' · EiE 영종국제캠퍼스';
       document.body.classList.remove('nav-open');
     }
   };

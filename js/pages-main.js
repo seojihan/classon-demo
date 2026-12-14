@@ -65,15 +65,15 @@
     gid++;
     var r = 58, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct));
     return '<svg class="gdonut" viewBox="0 0 160 160" width="' + size + '" height="' + size + '" role="img" aria-label="' + v + '%">' +
-      '<defs><linearGradient id="gd' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b98bff"/><stop offset="1" stop-color="#6a12e0"/></linearGradient></defs>' +
-      '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#ecebf2" stroke-width="24"/>' +
+      '<defs><linearGradient id="gd' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef9ba6"/><stop offset="1" stop-color="#880028"/></linearGradient></defs>' +
+      '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#f1eeec" stroke-width="24"/>' +
       '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="url(#gd' + gid + ')" stroke-width="24" stroke-dasharray="' + (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 80 80)"/>' +
       '<text x="80" y="' + (sub ? 84 : 89) + '" text-anchor="middle" class="gd-num">' + v + '%</text>' +
       (sub ? '<text x="80" y="104" text-anchor="middle" class="gd-sub">' + sub + '</text>' : '') + '</svg>';
   }
   function ring(pct) {
     var r = 9, c = 2 * Math.PI * r;
-    return '<svg class="ring" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="#ece4fb" stroke-width="3.2"/><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="#7a2ff2" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>';
+    return '<svg class="ring" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="#f1e3e5" stroke-width="3.2"/><circle cx="12" cy="12" r="' + r + '" fill="none" stroke="#a31f34" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 12 12)"/></svg>';
   }
   function hwStatus(a) {
     var keys = Object.keys(a.submissions), done = keys.filter(function (k) { return a.submissions[k].status !== '미제출'; }).length;
@@ -238,7 +238,7 @@
           '<div class="kv" style="flex:1"><div class="k">청구</div><div class="v" style="font-size:15px">' + U.won(billed) + '</div><div class="k">수납</div><div class="v" style="font-size:15px;color:var(--green)">' + U.won(paid) + '</div><div class="k">미납</div><div class="v" style="font-size:15px;color:var(--red)">' + unpaidList.length + '건</div></div></div></div></div>') +
         '</div>';
 
-      html += '<div class="card banner mt"><div style="flex:1"><div class="row" style="gap:8px;margin-bottom:6px"><span class="brand-mark" style="width:26px;height:26px;font-size:14px">C</span><b>클래스온 학부모 앱</b></div><h3>학부모도 더 편리하게,<br>우리 아이의 학습을 함께해요!</h3><p class="muted">출결, 과제, 성적까지 모바일로 간편하게 확인합니다.</p>' +
+      html += '<div class="card banner mt"><div style="flex:1"><div class="row" style="gap:8px;margin-bottom:6px"><span class="brand-mark" style="width:26px;height:26px;font-size:14px">E</span><b>EiE 영종국제캠퍼스 학부모 앱</b></div><h3>학부모도 더 편리하게,<br>우리 아이의 학습을 함께해요!</h3><p class="muted">출결, 과제, 성적까지 모바일로 간편하게 확인합니다.</p>' +
         '<div class="row mt-s"><span class="store-btn"> App Store</span><span class="store-btn">▶ Google Play</span><button class="btn soft" data-act="go" data-page="parent">' + I.phone + ' 학부모 앱 화면 보기</button></div></div></div>';
       return html;
 
@@ -547,7 +547,7 @@
     st().classes.push(copy); C.refresh(); UI.toast('클래스를 복사했습니다. 이름과 일정을 수정해 주세요.', 'ok');
   };
   A.classEdit = function (el) {
-    var c = el.dataset.id ? U.cls(el.dataset.id) : { name: '', subject: '수학', kind: '맞춤', type: '기간반', teacherId: 'st2', days: ['월', '수', '금'], time: '16:00 ~ 18:00', fee: 300000, sessions: 8, color: '#7a2ff2', room: '', desc: '' };
+    var c = el.dataset.id ? U.cls(el.dataset.id) : { name: '', subject: '수학', kind: '맞춤', type: '기간반', teacherId: 'st2', days: ['월', '수', '금'], time: '16:00 ~ 18:00', fee: 300000, sessions: 8, color: '#a31f34', room: '', desc: '' };
     var teachers = st().staff.filter(function (x) { return x.role !== '직원'; });
     UI.modal({ title: el.dataset.id ? '클래스 수정' : '클래스 만들기', size: 'lg',
       body: '<div class="field"><label>구성 방식</label><div><label class="check"><input type="radio" name="kind" value="통합"' + (c.kind === '통합' ? ' checked' : '') + '>통합 클래스 (공부방·교습소, 전체 1개 반)</label><label class="check"><input type="radio" name="kind" value="맞춤"' + (c.kind !== '통합' ? ' checked' : '') + '>맞춤 클래스 (학년·수강료·수업 기준)</label></div></div>' +
@@ -707,7 +707,7 @@
       sw('attendance', 'kakao', '카카오 알림톡 ' + UI.plusTag(), '앱이 없어도 보호자 카카오톡으로 발송 (건당 비용 발생)', n.kakao) +
       sw('attendance', 'sms', '문자(SMS) ' + UI.plusTag(), '카카오톡 미사용 보호자 대비', n.sms) +
       '<h3 style="margin:18px 0 8px">데스크 출석</h3>' +
-      '<div class="setting-row"><div class="desc"><b>Access Key</b><span>태블릿·휴대폰에 데스크 출석 화면을 열고 이 키를 입력하면 연동됩니다.</span></div><code style="background:#f3f4fa;padding:6px 10px;border-radius:8px;font-weight:700">' + a.deskAccessKey + '</code></div>' +
+      '<div class="setting-row"><div class="desc"><b>Access Key</b><span>태블릿·휴대폰에 데스크 출석 화면을 열고 이 키를 입력하면 연동됩니다.</span></div><code style="background:#faf3f4;padding:6px 10px;border-radius:8px;font-weight:700">' + a.deskAccessKey + '</code></div>' +
       '<div class="setting-row"><div class="desc"><b>출석 번호</b><span>학생 휴대폰 번호 뒤 4자리 (없으면 보호자 번호). 번호가 같은 형제는 이름을 골라 출석합니다.</span></div><button class="btn" data-act="go" data-page="desk">화면 열기</button></div></div>' +
       '<div class="card card-pad"><h3 style="margin-bottom:12px">알림톡 미리보기</h3>' + UI.kakaoPreview('출결 알림', U.fill(tpl.body, { 학원명: a.name, 학생명: x.name, 시간: '16:02', 출결상태: '출석' }), '월별 출결 보기') +
       '<p class="muted small mt">알림톡은 카카오 비즈니스 채널과 사전 승인된 템플릿이 있어야 보낼 수 있습니다. 이 데모에서는 실제로 발송되지 않고 [메시지 발송] 기록에만 남습니다.</p></div></div>';
@@ -729,7 +729,7 @@
     title: '데스크 출석', nav: 'attendance',
     render: function () {
       return '<div class="row no-print" style="margin:6px 0"><button class="btn sm" data-act="go" data-page="attendance">← 출결 관리로</button><span class="muted small">학원 입구 태블릿에 띄워 두는 화면입니다. 예시 번호: <b>' + U.active().slice(0, 3).map(function (x) { return (x.phone || x.parentPhone).slice(-4); }).join(', ') + '</b></span></div>' +
-        '<div class="kiosk"><div class="kiosk-box"><div class="row" style="justify-content:center;gap:8px"><span class="brand-mark">C</span><h2>' + U.esc(st().academy.name) + '</h2></div>' +
+        '<div class="kiosk"><div class="kiosk-box"><div class="row" style="justify-content:center;gap:8px"><span class="brand-mark">E</span><h2>' + U.esc(st().academy.name) + '</h2></div>' +
         '<div class="kiosk-time" id="kclock">' + U.nowTime() + '</div><div style="opacity:.7">휴대폰 번호 뒤 4자리를 눌러 주세요</div>' +
         '<div class="pin" id="pin">' + [0, 1, 2, 3].map(function (i) { return '<span>' + (pin[i] ? '•' : '') + '</span>'; }).join('') + '</div>' +
         '<div class="keys">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button data-act="deskKey" data-k="' + n + '">' + n + '</button>'; }).join('') +

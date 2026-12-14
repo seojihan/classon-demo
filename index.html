@@ -3,24 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>클래스온 · 학원 관리 데모</title>
-  <meta name="claude:search" content="학원 관리 서비스 클래스온의 화면 구성 데모입니다. 원생, 반, 출결, 과제, 성적표, 공지, 알림톡 발송, 직원, 설정 화면을 예시 데이터로 눌러 볼 수 있습니다. 흰 사이드바와 보라색 강조색의 관리자 대시보드 형태이며, 학부모 앱 미리보기도 들어 있습니다.">
-  <meta name="description" content="학원 관리 서비스 클래스온 화면 구성 데모 (서버 없이 예시 데이터로 동작)">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237a2ff2'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EC%3C/text%3E%3C/svg%3E">
+  <title>EiE 영종국제캠퍼스 · 학원 관리 데모</title>
+  <meta name="claude:search" content="EiE 고려대어학원 영종국제캠퍼스용 학원 관리 서비스의 화면 구성 데모입니다. 원생, 반, 출결, 과제, 성적표, 공지, 알림톡 발송, 직원, 설정 화면을 예시 데이터로 눌러 볼 수 있습니다. 흰 사이드바와 EiE 로고의 크림슨 레드를 쓴 관리자 대시보드 형태이며, 학부모 앱 미리보기도 들어 있습니다.">
+  <meta name="description" content="EiE 영종국제캠퍼스 학원 관리 서비스 화면 구성 데모 (서버 없이 예시 데이터로 동작)">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a31f34'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EE%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <header class="topbar">
     <button class="icon-btn ghost menu-btn" data-act="toggleNav" aria-label="메뉴 열고 닫기">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <a class="brand" href="#/dashboard"><span class="brand-mark">C</span><span>클래스온</span><small>Admin</small></a>
+    <a class="brand" href="#/dashboard" aria-label="EiE 고려대어학원 영종국제캠퍼스 대시보드"><img class="brand-logo" src="img/eie-logo.png" alt="EiE 고려대학교 영어교육 프로그램" width="236" height="51"><span class="brand-campus">영종국제캠퍼스</span></a>
     <span class="demo-chip">데모 · 예시 데이터 (기준일 2026.12.14)</span>
+    <a class="demo-chip sample-link" href="sample/">새 디자인 시안 보기 →</a>
     <div class="search">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#9a9aae"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#9b928b"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <input id="q" placeholder="학생 이름을 검색해보세요" autocomplete="off" aria-label="학생 검색">
       <div class="search-results" id="qres"></div>
     </div>
@@ -50,12 +52,12 @@
   </div>
   <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/data.js?v=2"></script>
-  <script src="js/core.js?v=2"></script>
-  <script src="js/pages-main.js?v=2"></script>
-  <script src="js/pages-learning.js?v=2"></script>
-  <script src="js/pages-comm.js?v=2"></script>
-  <script src="js/pages-admin.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/data.js?v=3"></script>
+  <script src="js/core.js?v=3"></script>
+  <script src="js/pages-main.js?v=3"></script>
+  <script src="js/pages-learning.js?v=3"></script>
+  <script src="js/pages-comm.js?v=3"></script>
+  <script src="js/pages-admin.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

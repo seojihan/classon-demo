@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EiE 영종국제캠퍼스 디자인 시안</title>
+<meta name="claude:search" content="EiE 고려대어학원 영종국제캠퍼스 학원 관리 서비스의 고급 디자인 시안입니다. 원장 홈(오늘 할 일, 오늘 수업, 핵심 숫자), 성적 입력과 성적표, 학부모가 받는 카카오 알림톡과 과제 제출 화면을 예시 데이터로 보여 줍니다. 흰 사이드바와 버건디 띠, 아이보리 바탕의 관리자 대시보드 형태입니다.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a31f34'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{
+  --ivory:#f7f4ef;--paper:#fff;--ink:#1e1a18;--ink2:#5c544e;--ink3:#948b83;--line:#e8e1d7;--line2:#f1ece4;
+  --crimson:#a31f34;--crimson-d:#7e1426;--wine:#4a0c17;--sand:#efe7da;--beige:#d8cfc0;--gold:#a8834a;
+  --ok:#2f7a57;--ok-bg:#e7f2ec;--warn:#a86a12;--warn-bg:#f8eedd;--bad:#b8362f;--bad-bg:#f8e6e4;
+  --r:14px;--sh:0 1px 2px rgba(40,20,10,.04),0 8px 24px rgba(40,20,10,.05);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ivory);color:var(--ink);font:15px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* 틀 */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--paper);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;align-self:start}
+.logo{text-decoration:none}
+.logo img{height:40px;display:block}
+.logo span{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--crimson);letter-spacing:.02em}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 12px;border-radius:10px;font-size:15px;color:var(--ink2);text-align:left}
+nav button svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:var(--line2);color:var(--ink)}
+nav button.on{background:var(--sand);color:var(--wine);font-weight:700}
+nav .badge{margin-left:auto;background:var(--crimson);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px}
+.side-foot{margin-top:auto;font-size:12px;color:var(--ink3);border-top:1px solid var(--line);padding-top:14px}
+.me{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--ink);font-size:14px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--wine);color:#f3e7d6;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+
+main{padding:0 0 60px}
+.top{display:flex;align-items:center;gap:12px;padding:16px clamp(16px,3vw,36px);flex-wrap:wrap}
+.tabs{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font-size:14px;color:var(--ink2);white-space:nowrap}
+.tabs button.on{background:var(--wine);color:#fff;font-weight:600}
+.note{font-size:12.5px;color:var(--ink3)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:42px;width:min(320px,100%)}
+.search input{border:0;outline:0;background:none;flex:1;font-size:15px}
+.search kbd{font:11px/1 inherit;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.view{display:none;padding:0 clamp(16px,3vw,36px)}
+.view.on{display:block}
+
+/* 히어로 띠 */
+.hero{background:linear-gradient(120deg,#3f0a14 0%,#6e1424 58%,#8f1c2f 100%);color:#f6ede2;border-radius:20px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:28px;align-items:end;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-120px;width:340px;height:340px;border-radius:50%;border:1px solid rgba(216,207,192,.18)}
+.hero small{color:#d8c4ad;font-size:13px}
+.hero h1{font-size:clamp(26px,3.2vw,36px);line-height:1.15;font-weight:300;margin:6px 0 10px;letter-spacing:-.03em}
+.hero h1 b{font-weight:700}
+.hero p{margin:0;color:#e5d6c4;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.kpi span{font-size:12.5px;color:#d8c4ad}
+.kpi strong{display:block;font-size:clamp(26px,3vw,34px);font-weight:300;line-height:1.15;margin-top:4px;letter-spacing:-.03em}
+.kpi strong em{font-style:normal;font-size:15px;color:#d8c4ad;margin-left:3px}
+.kpi .bar{height:4px;background:rgba(255,255,255,.14);border-radius:4px;margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:#e9cfa6;border-radius:4px}
+
+/* 빠른 실행 */
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.quick button{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:var(--sh);min-height:64px}
+.quick button:hover{border-color:var(--crimson)}
+.quick .ic{width:40px;height:40px;border-radius:11px;background:var(--sand);display:grid;place-items:center;flex:none}
+.quick .ic svg{width:21px;height:21px;stroke:var(--wine);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quick b{display:block;font-size:15px;color:var(--ink)}
+.quick small{display:block;font-size:12.5px;color:var(--ink3)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.02em}
+.ch{display:flex;align-items:center;gap:10px;padding:18px 20px 12px;flex-wrap:wrap}
+.ch .sub{font-size:13px;color:var(--ink3)}
+.ch .link{margin-left:auto;font-size:13px;color:var(--crimson);background:none;border:0;padding:6px 0}
+
+/* 할 일 */
+.todo{list-style:none;margin:0;padding:0 8px 10px}
+.todo li{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px}
+.todo li+li{border-top:1px solid var(--line2)}
+.todo .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.todo .t{flex:1}
+.todo .t b{display:block;font-size:15px;font-weight:600}
+.todo .t span{font-size:13px;color:var(--ink3)}
+.todo li.done .t b{text-decoration:line-through;color:var(--ink3)}
+.sent{margin:4px 20px 18px;background:var(--ivory);border-radius:12px;padding:12px 14px}
+.sent h3{font-size:13px;margin:0 0 6px;color:var(--ink2);font-weight:600;display:flex;gap:8px;align-items:center}
+.sent h3 span{width:18px;height:18px;border-radius:5px;background:#fee500;display:inline-grid;place-items:center;font-size:10px;color:#191919}
+.sent div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;font-size:13px;padding:5px 0;color:var(--ink2)}
+.sent div+div{border-top:1px solid var(--line)}
+.sent time{color:var(--ink3)}
+.sent em{font-style:normal;color:var(--ok);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap;min-height:40px}
+.btn:hover{border-color:var(--ink3)}
+.btn.p{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.btn.p:hover{background:var(--crimson-d)}
+.btn.k{background:#fee500;border-color:#fee500;color:#191919}
+.btn.ok{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok)}
+
+/* 오늘 수업 */
+.tl{list-style:none;margin:0;padding:0 20px 16px}
+.tl li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0}
+.tl li+li{border-top:1px solid var(--line2)}
+.tl time{font-size:15px;font-weight:700;color:var(--wine)}
+.tl time small{display:block;font-size:11.5px;font-weight:500;color:var(--ink3)}
+.tl b{font-size:15px}
+.tl .meta{font-size:12.5px;color:var(--ink3)}
+.tl .prog{height:5px;background:var(--line2);border-radius:5px;margin-top:7px;overflow:hidden;max-width:220px}
+.tl .prog i{display:block;height:100%;background:var(--crimson);border-radius:5px}
+.tl .now{font-size:11px;font-weight:700;color:#fff;background:var(--crimson);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+
+.trend{padding:4px 20px 18px}
+.trend .row{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13.5px;padding:6px 0}
+.trend .track{height:10px;background:var(--line2);border-radius:10px;overflow:hidden}
+.trend .track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#c9b79c,#a8834a)}
+.trend .row.hl .track i{background:linear-gradient(90deg,#b84455,#a31f34)}
+.trend .v{text-align:right;font-weight:700}
+.notice{list-style:none;margin:0;padding:0 20px 16px}
+.notice li{padding:11px 0;display:flex;gap:10px;align-items:baseline}
+.notice li+li{border-top:1px solid var(--line2)}
+.tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;flex:none}
+.tag.pin{background:var(--sand);color:var(--wine)}
+.tag.n{background:var(--line2);color:var(--ink2)}
+.notice li>span:not(.tag){flex:1}
+.notice time{font-size:12px;color:var(--ink3);flex:none}
+
+/* 성적 */
+.gtop{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.gtop h1{font-size:clamp(24px,3vw,32px);font-weight:300;margin:0;letter-spacing:-.03em}
+.gtop h1 b{font-weight:700}
+.gtop p{margin:4px 0 0;color:var(--ink2);font-size:14px}
+.gtop .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+select.s{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:0 12px;height:40px;font-size:14px}
+.ggrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px;align-items:start}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;font-weight:600;color:var(--ink3);text-align:center;padding:12px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fcfbf8}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+td{padding:8px;border-bottom:1px solid var(--line2);text-align:center;white-space:nowrap}
+tr:hover td{background:#fdfbf7}
+tr.sel td{background:#fbf3f1}
+td input{width:54px;height:36px;border:1px solid transparent;border-radius:8px;text-align:center;background:transparent;font-size:15px;font-variant-numeric:tabular-nums}
+td input:hover{border-color:var(--line)}
+td input:focus{border-color:var(--crimson);background:#fff;outline:0}
+td input.lo{color:var(--bad);font-weight:700}
+td input.hi{color:var(--ok);font-weight:700}
+.stu{display:flex;align-items:center;gap:10px;font-weight:600;border:0;background:none;padding:0;text-align:left}
+.stu .av{width:30px;height:30px;font-size:11.5px;background:var(--sand);color:var(--wine)}
+td.avg{font-weight:800;color:var(--wine);font-size:15px}
+.chg{font-size:12.5px;font-weight:700}
+.up{color:var(--ok)}.dn{color:var(--bad)}.eq{color:var(--ink3)}
+.lv{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px}
+.lv.a{background:var(--ok-bg);color:var(--ok)}.lv.b{background:var(--sand);color:var(--wine)}.lv.c{background:var(--warn-bg);color:var(--warn)}
+tfoot td{font-weight:700;background:#fcfbf8;color:var(--ink2)}
+.tnote{font-size:12.5px;color:var(--ink3);padding:12px 20px 16px}
+
+/* 성적표 미리보기 */
+.rep{padding:22px;position:sticky;top:16px}
+.rep .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid var(--wine);padding-bottom:14px}
+.rep .head img{height:32px}
+.rep .head small{display:block;text-align:right;font-size:11.5px;color:var(--ink3)}
+.rep h3{font-size:22px;font-weight:300;margin:16px 0 2px;letter-spacing:-.03em}
+.rep h3 b{font-weight:700}
+.rep .cls{font-size:13px;color:var(--ink3)}
+.rep .score{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px}
+.rep .score strong{font-size:44px;font-weight:200;line-height:1;color:var(--wine);letter-spacing:-.04em}
+.rep .score span{font-size:13px;color:var(--ink2)}
+.sk{display:grid;gap:9px;margin:16px 0}
+.sk .row{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:13px}
+.sk .track{height:8px;background:var(--line2);border-radius:8px;position:relative}
+.sk .track i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--wine)}
+.sk .track u{position:absolute;top:-3px;width:2px;height:14px;background:var(--gold)}
+.sk .v{text-align:right;font-weight:700}
+.legend{font-size:12px;color:var(--ink3);display:flex;gap:14px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--wine);margin-right:5px;vertical-align:-1px}
+.legend u{display:inline-block;width:2px;height:11px;background:var(--gold);margin-right:5px;vertical-align:-1px}
+.comment{background:var(--ivory);border-radius:12px;padding:14px;font-size:14px;color:var(--ink2);margin:14px 0}
+.comment b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.rep .acts{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 학부모 */
+.ptop{margin-bottom:18px}
+.ptop h1{font-size:clamp(24px,3vw,32px);font-weight:300;margin:0;letter-spacing:-.03em}
+.ptop h1 b{font-weight:700}
+.ptop p{margin:4px 0 0;color:var(--ink2);font-size:14px;max-width:62ch}
+.phones{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.step{flex:1 1 300px;max-width:360px}
+.step>b{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:10px}
+.step>b i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-size:12.5px}
+.phone{border-radius:38px;background:#211a19;padding:10px;box-shadow:0 24px 50px rgba(40,20,10,.18)}
+.scr{border-radius:30px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+.kakao{background:#b2c7da}
+.kbar{display:flex;align-items:center;gap:10px;padding:16px 16px 10px;font-size:15px;font-weight:600}
+.kmsg{padding:6px 14px;display:flex;gap:8px}
+.kmsg .kav{width:36px;height:36px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden}
+.kmsg .kav img{width:34px}
+.kname{font-size:12.5px;color:#3d4a55;margin-bottom:4px}
+.bub{background:#fff;border-radius:4px 16px 16px 16px;overflow:hidden;width:250px;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.bub .bh{background:#fee500;padding:10px 14px;font-weight:700;font-size:13px}
+.bub .bb{padding:14px;color:#222;line-height:1.6}
+.bub .bb b{display:block;font-size:15px;margin-bottom:6px}
+.bub .bb dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.bub .bb dt{color:#888}
+.bub .bb dd{margin:0}
+.bub .kbtn{display:block;margin:0 14px 14px;border:0;background:#f2f2f2;border-radius:6px;padding:10px;font-size:13.5px;width:calc(100% - 28px)}
+.ktime{font-size:11px;color:#3d4a55;align-self:flex-end}
+.web{background:var(--ivory)}
+.wtop{background:#fff;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.wtop img{height:26px}
+.wtop span{font-size:12px;color:var(--ink3);margin-left:auto}
+.wbody{padding:16px;overflow:auto;flex:1}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.wcard h4{margin:0 0 4px;font-size:17px;letter-spacing:-.02em}
+.wcard .m{font-size:12.5px;color:var(--ink3)}
+.wcard p{font-size:14px;color:var(--ink2);margin:10px 0 0}
+.due{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);background:#fbf1f2;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.drop{border:1.5px dashed var(--beige);border-radius:12px;padding:18px;text-align:center;font-size:13.5px;color:var(--ink2);background:#fdfcf9}
+.drop b{display:block;color:var(--ink);margin-bottom:2px}
+.wbtn{width:100%;height:48px;border:0;border-radius:12px;background:var(--crimson);color:#fff;font-size:16px;font-weight:700;margin-top:12px}
+.wbtn.sent{background:var(--ok)}
+.why{flex:1 1 260px;max-width:420px;align-self:stretch}
+.why ul{margin:0;padding:0 20px 18px;list-style:none}
+.why li{padding:12px 0;font-size:14px;color:var(--ink2)}
+.why li+li{border-top:1px solid var(--line2)}
+.why li b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.sample{font-size:12px;color:var(--ink3);margin-top:14px}
+
+@media(max-width:1180px){.ggrid{grid-template-columns:minmax(0,1fr)}.rep{position:static}}
+@media(max-width:1020px){.hero{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:12px 16px;gap:12px}
+  .logo img{height:32px}.logo span{display:none}
+  nav{flex-direction:row;overflow-x:auto;width:100%;order:3}
+  nav button{width:auto;flex:none;white-space:nowrap;padding:9px 12px}
+  .side-foot{display:none}
+  .search{margin-left:0;width:100%}
+}
+@media(max-width:560px){
+  .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .quick small{display:none}
+  .todo li{flex-wrap:wrap}.todo .t{flex:1 1 calc(100% - 30px)}.todo .btn{margin-left:22px}
+  .tl li{grid-template-columns:56px minmax(0,1fr)}.tl li>.btn,.tl li>.lv,.tl li>.note{grid-column:2;justify-self:start}.tl time small{white-space:nowrap}
+  .sent div{grid-template-columns:40px minmax(0,1fr)}.sent em{grid-column:2}
+  .tabs{width:100%;overflow-x:auto}
+  .bub{width:220px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <a class="logo" href="../" title="데모로 돌아가기"><img src="../img/eie-logo.png" alt="EiE 고려대학교 영어교육 프로그램" width="236" height="51"><span>영종국제캠퍼스</span></a>
+    <nav id="nav" aria-label="메뉴"></nav>
+    <div class="side-foot">
+      <div class="me"><span class="av">지수</span><div><b>한지수</b> 원장<br><span class="note">예시 계정</span></div></div>
+      디자인 시안 · 예시 데이터 (2026.12.14 기준)
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div class="tabs" role="tablist" aria-label="시안 화면">
+        <button class="on" data-v="home" role="tab">원장 홈</button>
+        <button data-v="grade" role="tab">성적 입력·성적표</button>
+        <button data-v="parent" role="tab">학부모 화면</button>
+      </div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#948b83" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" placeholder="학생, 반, 메뉴 검색" aria-label="검색"><kbd>Ctrl K</kbd></label>
+    </div>
+
+    <!-- 원장 홈 -->
+    <section class="view on" id="home">
+      <div class="hero">
+        <div>
+          <small>2026년 12월 14일 월요일 · 오후 3:40</small>
+          <h1>안녕하세요, <b>한지수 원장님</b><br>오늘 수업은 6개입니다.</h1>
+          <p>확인이 필요한 일 4건이 아래에 정리되어 있습니다.</p>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><span>오늘 출석</span><strong class="num">58<em>/ 64명</em></strong><div class="bar"><i style="width:91%"></i></div></div>
+          <div class="kpi"><span>이번 주 과제 제출</span><strong class="num">86<em>%</em></strong><div class="bar"><i style="width:86%"></i></div></div>
+          <div class="kpi"><span>재원생</span><strong class="num">100<em>명</em></strong><div class="bar"><i style="width:100%"></i></div></div>
+        </div>
+      </div>
+
+      <div class="quick" id="quick"></div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="ch"><h2>지금 할 일</h2><span class="sub" id="todoCount"></span></div>
+          <ul class="todo" id="todo"></ul>
+          <div class="sent"><h3><span>톡</span>오늘 자동으로 보낸 카카오 알림톡</h3>
+            <div><time class="num">15:05</time><span>결석 안내 · Phonics 1 보호자 3명</span><em>전송 완료</em></div>
+            <div><time class="num">14:10</time><span>과제 안내 · Reading Explorer 2 · 12명</span><em>전송 완료</em></div>
+            <div><time class="num">13:58</time><span>등원 알림 · 9명</span><em>전송 완료</em></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2>오늘 수업</h2><span class="sub">강의실 · 담당 · 출석</span><button class="link">시간표 전체</button></div>
+          <ul class="tl" id="tl"></ul>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <div class="card">
+          <div class="ch"><h2>12월 레벨 테스트 반별 평균</h2><span class="sub">100점 만점 · 캠퍼스 평균 82.4</span></div>
+          <div class="trend" id="trend"></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2>공지</h2><button class="link">공지 쓰기</button></div>
+          <ul class="notice">
+            <li><span class="tag pin">필독</span><span>겨울방학 특강 시간표 안내</span><time>12.14</time></li>
+            <li><span class="tag n">공지</span><span>12월 레벨 테스트 결과 발송 일정</span><time>12.13</time></li>
+            <li><span class="tag n">공지</span><span>성탄절(12.25) 휴원 안내</span><time>12.12</time></li>
+          </ul>
+        </div>
+      </div>
+      <p class="sample">화면 속 이름, 숫자, 공지는 모두 예시입니다.</p>
+    </section>
+
+    <!-- 성적 -->
+    <section class="view" id="grade">
+      <div class="gtop">
+        <div><h1><b>12월 레벨 테스트</b> 성적 입력</h1><p>칸을 눌러 점수를 고치면 평균과 성적표가 바로 바뀝니다. 70점 미만은 빨강, 95점 이상은 초록으로 표시됩니다.</p></div>
+        <div class="acts">
+          <select class="s" aria-label="반 선택"><option>Reading Explorer 2</option><option>Grammar Master</option><option>TOEFL Junior</option></select>
+          <button class="btn">엑셀 내려받기</button>
+          <button class="btn p" id="sendAll">보호자 전체에게 성적표 보내기</button>
+        </div>
+      </div>
+      <div class="ggrid">
+        <div class="card">
+          <div class="tw"><table>
+            <thead><tr><th>학생</th><th>Reading</th><th>Listening</th><th>Speaking</th><th>Writing</th><th>Vocab</th><th>평균</th><th>지난달 대비</th><th>레벨</th></tr></thead>
+            <tbody id="gbody"></tbody>
+            <tfoot><tr id="gfoot"></tr></tfoot>
+          </table></div>
+          <div class="tnote">학생 이름을 누르면 오른쪽에 그 학생의 성적표가 나옵니다. 보호자는 자기 자녀 점수와 반 평균만 봅니다.</div>
+        </div>
+        <div class="card rep" id="rep"></div>
+      </div>
+    </section>
+
+    <!-- 학부모 -->
+    <section class="view" id="parent">
+      <div class="ptop">
+        <h1>학부모는 <b>앱 설치 없이</b> 카카오톡으로 받습니다</h1>
+        <p>과제를 내면 알림톡이 자동으로 가고, 버튼을 누르면 로그인 없이 그 학생의 과제 화면이 열립니다. 사진을 올리면 선생님 화면에 바로 제출로 표시됩니다.</p>
+      </div>
+      <div class="phones">
+        <div class="step">
+          <b><i>1</i>카카오톡 알림톡</b>
+          <div class="phone"><div class="scr kakao">
+            <div class="kbar">‹ <span>EiE 영종국제캠퍼스</span></div>
+            <div class="kmsg">
+              <div class="kav"><img src="../img/eie-logo.png" alt=""></div>
+              <div>
+                <div class="kname">EiE 영종국제캠퍼스</div>
+                <div style="display:flex;gap:6px">
+                  <div class="bub">
+                    <div class="bh">알림톡 도착</div>
+                    <div class="bb"><b>[과제 안내] 김지우 학생</b>Reading Explorer 2 반에 새 과제가 등록되었습니다.
+                      <dl><dt>과제</dt><dd>Unit 7 지문 낭독 녹음</dd><dt>마감</dt><dd>12월 16일(수) 22:00</dd><dt>담당</dt><dd>Emily 선생님</dd></dl>
+                    </div>
+                    <button class="kbtn" data-v="go-web">과제 확인하고 제출하기</button>
+                  </div>
+                  <span class="ktime">오후 2:10</span>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+        <div class="step">
+          <b><i>2</i>눌렀을 때 열리는 화면</b>
+          <div class="phone"><div class="scr web">
+            <div class="wtop"><img src="../img/eie-logo.png" alt="EiE"><span>김지우 학생 보호자</span></div>
+            <div class="wbody">
+              <div class="wcard">
+                <span class="due">마감까지 2일</span>
+                <h4>Unit 7 지문 낭독 녹음</h4>
+                <div class="m">Reading Explorer 2 · Emily 선생님</div>
+                <p>교재 98쪽 지문을 처음부터 끝까지 소리 내어 읽고 녹음해 올려 주세요. 3분 이내.</p>
+              </div>
+              <div class="wcard">
+                <div class="drop"><b>사진이나 녹음 파일 올리기</b>눌러서 고르거나 끌어다 놓기</div>
+                <button class="wbtn" id="submitHw">제출하기</button>
+              </div>
+              <div class="wcard"><div class="m">이번 달 과제</div><p style="margin-top:4px"><b style="color:var(--ink)">9개 중 8개 제출</b> · 지각 제출 1개</p></div>
+            </div>
+          </div></div>
+        </div>
+        <div class="card why">
+          <div class="ch"><h2>이 시안에서 바꾼 점</h2></div>
+          <ul>
+            <li><b>할 일이 먼저 보입니다</b>홈 첫 화면에 숫자 3개와 "지금 할 일"을 두고, 각 줄에 바로 처리하는 버튼을 붙였습니다.</li>
+            <li><b>메뉴를 한 단계로 줄였습니다</b>홈, 수업·출결, 과제, 성적, 소통, 원생, 설정 7개만 두고 하위 메뉴를 없앴습니다. 자주 쓰는 일은 홈의 빠른 실행에도 있습니다.</li>
+            <li><b>성적은 표에서 바로 고칩니다</b>입력, 평균, 성적표 미리보기, 발송까지 한 화면에서 끝납니다.</li>
+            <li><b>브랜드 색은 아껴 씁니다</b>버건디는 상단 띠와 주요 버튼에만, 나머지는 아이보리와 베이지로 차분하게 맞췄습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const ICON = {
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  check: '<path d="M4 12.5 9 17l11-11"/>',
+  send: '<path d="m4 12 16-8-6 16-2.5-6.5z"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
+};
+const svg = k => '<svg viewBox="0 0 24 24">' + ICON[k] + '</svg>';
+
+const NAV = [['home','홈','home'],['cal','수업·출결','home'],['book','과제','home',5],['chart','성적','grade'],['chat','소통','parent',3],['users','원생','home'],['set','설정','home']];
+$('#nav').innerHTML = NAV.map((n, i) => '<button data-v="' + n[2] + '"' + (i === 0 ? ' class="on"' : '') + '>' + svg(n[0]) + n[1] + (n[3] ? '<span class="badge">' + n[3] + '</span>' : '') + '</button>').join('');
+
+const QUICK = [['check','출석 체크','지금 수업 2개'],['book','과제 내기','알림톡 자동 발송'],['pen','성적 입력','12월 레벨 테스트'],['send','알림 보내기','전체·반·개별']];
+$('#quick').innerHTML = QUICK.map(q => '<button><span class="ic">' + svg(q[0]) + '</span><span><b>' + q[1] + '</b><small>' + q[2] + '</small></span></button>').join('');
+
+const TODO = [
+  ['var(--bad)','결석 3명, 보호자 확인 전','Phonics 1 · 김도윤, 박서아, 이준호','알림 보내기','k'],
+  ['var(--warn)','과제 미제출 5명','Reading Explorer 2 · Unit 7 낭독 (마감 12.16)','알림 보내기','k'],
+  ['var(--crimson)','12월 성적표 발송 전 확인','TOEFL Junior · 18명 입력 완료','확인하기','p'],
+  ['var(--ink3)','상담 신청 1건','신규 문의 · 초등 4학년 레벨 테스트','답변하기','']
+];
+const drawTodo = () => {
+  $('#todo').innerHTML = TODO.map((t, i) => '<li' + (t[5] ? ' class="done"' : '') + '><span class="dot" style="background:' + t[0] + '"></span><span class="t"><b>' + t[1] + '</b><span>' + t[2] + '</span></span>' + (t[5] ? '<button class="btn ok" data-i="' + i + '">완료</button>' : '<button class="btn ' + t[4] + '" data-i="' + i + '">' + t[3] + '</button>') + '</li>').join('');
+  const left = TODO.filter(t => !t[5]).length;
+  $('#todoCount').textContent = left ? left + '건 남음' : '모두 끝났습니다';
+};
+drawTodo();
+$('#todo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = TODO[+b.dataset.i]; t[5] = !t[5]; drawTodo(); });
+
+const TL = [
+  ['14:00','14:50','Phonics 1','201호 · 김하늘 선생님',9,12,false],
+  ['15:00','15:50','Reading Explorer 2','202호 · Emily 선생님',11,12,true],
+  ['15:00','16:20','Grammar Master','203호 · 박준영 선생님',10,10,true],
+  ['16:30','17:50','TOEFL Junior','301호 · Daniel 선생님',0,18,false],
+  ['18:00','19:20','Speaking Lab','302호 · Emily 선생님',0,8,false],
+  ['19:30','20:50','중등 내신 영어','301호 · 박준영 선생님',0,14,false]
+];
+$('#tl').innerHTML = TL.map(c => '<li><time class="num">' + c[0] + '<small>' + c[1] + '까지</small></time><div><b>' + c[2] + '</b>' + (c[6] ? '<span class="now">수업 중</span>' : '') + '<div class="meta">' + c[3] + ' · 출석 <span class="num">' + c[4] + '/' + c[5] + '</span></div><div class="prog"><i style="width:' + Math.round(c[4] / c[5] * 100) + '%"></i></div></div>' + (c[4] < c[5] && (c[6] || c[4] > 0) ? '<button class="btn">출석 체크</button>' : c[4] === c[5] ? '<span class="lv a">전원 출석</span>' : '<span class="note">예정</span>') + '</li>').join('');
+
+const TR = [['Phonics 1',78.2],['Reading 2',84.6,1],['Grammar',81.0],['TOEFL Jr.',88.3],['Speaking',79.5],['중등 내신',83.1]];
+$('#trend').innerHTML = TR.map(r => '<div class="row' + (r[2] ? ' hl' : '') + '"><span>' + r[0] + '</span><span class="track"><i style="width:' + r[1] + '%"></i></span><span class="v num">' + r[1].toFixed(1) + '</span></div>').join('');
+
+/* 성적 */
+const SUB = ['Reading','Listening','Speaking','Writing','Vocab'];
+const G = [
+  ['김지우',[92,88,85,90,96],84.0,'지문 요약이 정확해졌습니다. 발음 연습을 이어 가면 좋겠습니다.'],
+  ['이서연',[78,82,74,69,80],79.5,'Writing에서 문장 연결이 아직 어색합니다. 주 2회 일기 쓰기를 권합니다.'],
+  ['박민준',[95,97,90,92,98],93.1,'모든 영역이 고르게 높습니다. 다음 달 TOEFL Junior 반 이동을 추천합니다.'],
+  ['최지은',[85,79,88,84,83],80.2,'Speaking 자신감이 크게 늘었습니다.'],
+  ['정하준',[66,72,70,64,75],71.0,'단어 암기량이 부족합니다. 매일 Vocab 20개 테스트를 진행합니다.'],
+  ['한채원',[88,90,86,87,91],86.8,'꾸준히 성장하고 있습니다. 듣기 속도에 익숙해졌습니다.'],
+  ['서도윤',[81,85,78,80,84],83.6,'Listening 세부 정보 찾기를 더 연습합니다.'],
+  ['윤아린',[90,86,92,88,89],87.5,'발표 수업에서 가장 적극적인 학생입니다.']
+];
+let sel = 0;
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+const cls = v => v < 70 ? 'lo' : v >= 95 ? 'hi' : '';
+const lvl = v => v >= 90 ? ['a','상'] : v >= 80 ? ['b','중상'] : v >= 70 ? ['b','중'] : ['c','보충'];
+const initials = n => n.slice(1);
+const drawTable = () => {
+  $('#gbody').innerHTML = G.map((g, i) => {
+    const a = avg(g[1]), d = a - g[2], L = lvl(a);
+    return '<tr' + (i === sel ? ' class="sel"' : '') + '><td><button class="stu" data-s="' + i + '"><span class="av">' + initials(g[0]) + '</span>' + g[0] + '</button></td>' +
+      g[1].map((v, j) => '<td><input class="' + cls(v) + '" inputmode="numeric" value="' + v + '" data-i="' + i + '" data-j="' + j + '" aria-label="' + g[0] + ' ' + SUB[j] + '"></td>').join('') +
+      '<td class="avg num">' + a.toFixed(1) + '</td><td class="chg ' + (d > 0.05 ? 'up' : d < -0.05 ? 'dn' : 'eq') + '">' + (d > 0.05 ? '▲ ' : d < -0.05 ? '▼ ' : '') + Math.abs(d).toFixed(1) + '</td><td><span class="lv ' + L[0] + '">' + L[1] + '</span></td></tr>';
+  }).join('');
+  $('#gfoot').innerHTML = '<td>반 평균</td>' + SUB.map((s, j) => '<td class="num">' + avg(G.map(g => g[1][j])).toFixed(1) + '</td>').join('') + '<td class="num">' + avg(G.map(g => avg(g[1]))).toFixed(1) + '</td><td></td><td></td>';
+};
+const drawRep = () => {
+  const g = G[sel], a = avg(g[1]);
+  const ca = SUB.map((s, j) => avg(G.map(x => x[1][j])));
+  $('#rep').innerHTML = '<div class="head"><img src="../img/eie-logo.png" alt="EiE"><small>영종국제캠퍼스<br>2026년 12월 성적표</small></div>' +
+    '<h3><b>' + g[0] + '</b> 학생</h3><div class="cls">Reading Explorer 2 · Emily 선생님</div>' +
+    '<div class="score"><strong class="num">' + a.toFixed(1) + '</strong><span>평균 · 반 평균 ' + avg(G.map(x => avg(x[1]))).toFixed(1) + '</span></div>' +
+    '<div class="sk">' + SUB.map((s, j) => '<div class="row"><span>' + s + '</span><span class="track"><i style="width:' + g[1][j] + '%"></i><u style="left:' + ca[j].toFixed(1) + '%"></u></span><span class="v num">' + g[1][j] + '</span></div>').join('') + '</div>' +
+    '<div class="legend"><span><i></i>' + g[0] + '</span><span><u></u>반 평균</span></div>' +
+    '<div class="comment"><b>선생님 의견</b>' + g[3] + '</div>' +
+    '<div class="acts"><button class="btn k" id="sendOne">' + g[0] + ' 보호자에게 보내기</button><button class="btn">PDF 저장</button></div>';
+};
+drawTable(); drawRep();
+$('#gbody').addEventListener('input', e => {
+  const t = e.target; if (!t.dataset.j) return;
+  const v = Math.max(0, Math.min(100, parseInt(t.value, 10) || 0));
+  G[+t.dataset.i][1][+t.dataset.j] = v;
+  const row = t.closest('tr'), g = G[+t.dataset.i], a = avg(g[1]), d = a - g[2], L = lvl(a);
+  t.className = cls(v);
+  row.querySelector('.avg').textContent = a.toFixed(1);
+  const c = row.querySelector('.chg'); c.className = 'chg ' + (d > 0.05 ? 'up' : d < -0.05 ? 'dn' : 'eq'); c.textContent = (d > 0.05 ? '▲ ' : d < -0.05 ? '▼ ' : '') + Math.abs(d).toFixed(1);
+  row.querySelector('.lv').className = 'lv ' + L[0]; row.querySelector('.lv').textContent = L[1];
+  $('#gfoot').innerHTML = '<td>반 평균</td>' + SUB.map((s, j) => '<td class="num">' + avg(G.map(x => x[1][j])).toFixed(1) + '</td>').join('') + '<td class="num">' + avg(G.map(x => avg(x[1]))).toFixed(1) + '</td><td></td><td></td>';
+  if (+t.dataset.i === sel) drawRep();
+});
+$('#gbody').addEventListener('click', e => { const b = e.target.closest('.stu'); if (!b) return; sel = +b.dataset.s; drawTable(); drawRep(); });
+$('#rep').addEventListener('click', e => { if (e.target.id === 'sendOne') { e.target.textContent = '보냈습니다 (시안)'; e.target.className = 'btn ok'; } });
+$('#sendAll').addEventListener('click', e => { e.target.textContent = G.length + '명에게 보냈습니다 (시안)'; e.target.className = 'btn ok'; });
+
+/* 학부모 */
+$('#submitHw').addEventListener('click', e => { e.target.textContent = '제출했습니다 · 선생님께 알림이 갔습니다'; e.target.classList.add('sent'); });
+
+/* 화면 전환 */
+const show = v => {
+  if (v === 'go-web') v = 'parent';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const nv = {home: '홈', grade: '성적', parent: '소통'}[v];
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.textContent.startsWith(nv)));
+  history.replaceState(null, '', '#' + v);
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  show(b.dataset.v);
+  if (b.closest('nav')) { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b)); }
+});
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); } });
+const fromHash = () => { const v = location.hash.slice(1); if (['home','grade','parent'].includes(v)) show(v); };
+window.addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

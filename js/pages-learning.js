@@ -163,7 +163,7 @@
     if (r.include.attendance) html += '<h4>출석</h4><div class="row" style="margin:8px 0 16px">' + Chart.donut(rate, { label: '출석률', size: 100 }) + '<div class="row">' + Object.keys(cnt).map(function (k) { return U.badge(k + ' ' + cnt[k]); }).join(' ') + '</div></div>';
     if (r.include.grade && exams.length) html += '<h4>성적 추이 (평균)</h4>' + Chart.line(exams.map(function (e) { return { label: e.name.replace(' 월말평가', '').replace('12월 기말 대비 모의평가', '12월 모의'), value: Cc.examAvg(e, sid) }; }), { min: 50, ticks: [50, 75, 100], h: 160 });
     if (r.include.assignment) html += '<h4 class="mt">과제</h4><p>' + (+month.slice(5)) + '월 과제 ' + hws.length + '건 중 <b>' + hwDone + '건 제출</b> (' + U.pct(hwDone, hws.length) + '%)</p>';
-    html += '<h4 class="mt">선생님 의견</h4><p>' + U.esc(r.overall || '전체 의견을 입력하세요.') + '</p>' + (r.personal[sid] ? '<p style="background:#f6f7ff;padding:10px 12px;border-radius:10px"><b>' + U.esc(x.name) + ' 학생에게</b><br>' + U.esc(r.personal[sid]) + '</p>' : '') + '</div>';
+    html += '<h4 class="mt">선생님 의견</h4><p>' + U.esc(r.overall || '전체 의견을 입력하세요.') + '</p>' + (r.personal[sid] ? '<p style="background:#fdf8f9;padding:10px 12px;border-radius:10px"><b>' + U.esc(x.name) + ' 학생에게</b><br>' + U.esc(r.personal[sid]) + '</p>' : '') + '</div>';
     return html;
   }
   C.reportCard = reportCard;
@@ -316,9 +316,9 @@
 
   function gradeStats(exam, cid) {
     var list = examRows(exam, cid), Cc = Calc();
-    var subBars = exam.subjects.map(function (k, i) { return { label: k, value: U.round1(U.avg(list.map(function (x) { return +exam.scores[x.id][k] || 0; }))), color: ['#7a2ff2', '#22b07d', '#f59f3a', '#0ea5e9'][i % 4] }; });
+    var subBars = exam.subjects.map(function (k, i) { return { label: k, value: U.round1(U.avg(list.map(function (x) { return +exam.scores[x.id][k] || 0; }))), color: ['#a31f34', '#22b07d', '#f59f3a', '#0ea5e9'][i % 4] }; });
     var bins = [['60 미만', 0, 60], ['60~69', 60, 70], ['70~79', 70, 80], ['80~89', 80, 90], ['90~100', 90, 101]];
-    var dist = bins.map(function (b) { return { label: b[0], value: list.filter(function (x) { var v = Cc.examAvg(exam, x.id); return v >= b[1] && v < b[2]; }).length, color: '#8b8cf0' }; });
+    var dist = bins.map(function (b) { return { label: b[0], value: list.filter(function (x) { var v = Cc.examAvg(exam, x.id); return v >= b[1] && v < b[2]; }).length, color: '#ed8e9b' }; });
     var exams = st().exams.filter(function (e) { return !e.adminOnly; }).sort(function (a, b) { return a.date > b.date ? 1 : -1; });
     var classes = st().classes.filter(function (c) { return exam.classIds.indexOf(c.id) >= 0; });
     var series = classes.map(function (c) { return { color: c.color, name: c.name, values: exams.map(function (e) { return Cc.examOverall(e, c.id); }) }; });
@@ -337,9 +337,9 @@
       '<table class="tbl"><thead><tr><th>과목</th><th class="num">내 점수</th><th class="num">반 평균</th><th class="num">차이</th><th style="width:40%">비교</th></tr></thead><tbody>' +
       exam.subjects.map(function (k) {
         var my = row[k], av = U.round1(U.avg(list.map(function (y) { return +exam.scores[y.id][k] || 0; }))), df = U.round1(my - av);
-        return '<tr><td><b>' + k + '</b></td><td class="num"><span class="score-pill" style="background:#f3ecff;color:var(--primary)">' + my + '</span></td><td class="num">' + av + '</td><td class="num ' + (df >= 0 ? 'score-hi' : 'score-lo') + '">' + (df >= 0 ? '+' : '') + df + '</td><td>' + Chart.hbar(my, 100) + '<div style="height:4px"></div>' + Chart.hbar(av, 100, '#c7c9f5') + '</td></tr>';
+        return '<tr><td><b>' + k + '</b></td><td class="num"><span class="score-pill" style="background:#fbf1f2;color:var(--primary)">' + my + '</span></td><td class="num">' + av + '</td><td class="num ' + (df >= 0 ? 'score-hi' : 'score-lo') + '">' + (df >= 0 ? '+' : '') + df + '</td><td>' + Chart.hbar(my, 100) + '<div style="height:4px"></div>' + Chart.hbar(av, 100, '#f5c7cd') + '</td></tr>';
       }).join('') + '</tbody><tfoot><tr><td>평균</td><td class="num">' + Cc.examAvg(exam, sid) + '</td><td class="num">' + Cc.examOverall(exam, 'all') + '</td><td></td><td>석차 ' + rk[sid] + ' / ' + list.length + '</td></tr></tfoot></table>' +
-      (exams.length > 1 ? '<h4 class="mt">평균 점수 추이</h4>' + Chart.line(exams.map(function (e) { return { label: e.name.replace(' 월말평가', '').replace('12월 기말 대비 모의평가', '12월 모의') }; }), { series: [{ color: 'var(--primary)', values: exams.map(function (e) { return Cc.examAvg(e, sid); }) }, { color: '#c7c9f5', values: exams.map(function (e) { return Cc.examOverall(e, 'all'); }) }], min: 50, ticks: [50, 75, 100], h: 170 }) + '<div class="legend"><span><i style="background:var(--primary)"></i>' + U.esc(x.name) + '</span><span><i style="background:#c7c9f5"></i>전체 평균</span></div>' : '') +
+      (exams.length > 1 ? '<h4 class="mt">평균 점수 추이</h4>' + Chart.line(exams.map(function (e) { return { label: e.name.replace(' 월말평가', '').replace('12월 기말 대비 모의평가', '12월 모의') }; }), { series: [{ color: 'var(--primary)', values: exams.map(function (e) { return Cc.examAvg(e, sid); }) }, { color: '#f5c7cd', values: exams.map(function (e) { return Cc.examOverall(e, 'all'); }) }], min: 50, ticks: [50, 75, 100], h: 170 }) + '<div class="legend"><span><i style="background:var(--primary)"></i>' + U.esc(x.name) + '</span><span><i style="background:#f5c7cd"></i>전체 평균</span></div>' : '') +
       '<h4 class="mt">선생님 코멘트</h4><p>' + U.esc(exam.comments[sid] || '꾸준히 잘 하고 있습니다. 다음 시험도 함께 준비해요.') + '</p></div>';
   }
   function cardView(exam, cid, sid) {
@@ -454,7 +454,7 @@
   };
   A.liveEnter = function (el) {
     var l = U.byId(st().lives, el.dataset.id);
-    UI.modal({ title: U.esc(l.title), size: 'lg', body: '<div style="background:#11152e;border-radius:14px;height:320px;display:grid;place-items:center;color:#aab0e0"><div class="center">' + I.video + '<p>화상 수업 화면 자리 (데모)</p><p class="small">실제 서비스에서는 화상 솔루션(예: 별도 화상회의 API)을 연결해야 합니다.</p></div></div>' });
+    UI.modal({ title: U.esc(l.title), size: 'lg', body: '<div style="background:#221a19;border-radius:14px;height:320px;display:grid;place-items:center;color:#e0aab1"><div class="center">' + I.video + '<p>화상 수업 화면 자리 (데모)</p><p class="small">실제 서비스에서는 화상 솔루션(예: 별도 화상회의 API)을 연결해야 합니다.</p></div></div>' });
   };
   A.liveShare = function (el) {
     var l = U.byId(st().lives, el.dataset.id), n = U.inClass(l.classId).length;
