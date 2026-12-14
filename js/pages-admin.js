@@ -15,7 +15,7 @@
       var s = st(), tab = p.tab || 'invoice';
       var months = []; s.invoices.forEach(function (i) { if (months.indexOf(i.month) < 0) months.push(i.month); }); months.sort().reverse();
       var month = p.month || months[0];
-      var html = '<div class="page-head"><div><h1>수강료 관리 ' + UI.plusTag() + '</h1><p>청구서 생성·예약 발송, 간편결제 납부, 미납 안내까지 한 화면에서 처리합니다.</p></div><div class="actions"><select class="select-sm" data-change="setParam" data-key="month">' + months.map(function (m) { return '<option' + (m === month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><button class="btn primary" data-act="invCreate" data-month="' + month + '">' + I.plus + ' 청구서 생성</button></div></div>';
+      var html = '<div class="page-head"><div><h1>수강료 관리</h1><p>청구서 생성·예약 발송, 간편결제 납부, 미납 안내까지 한 화면에서 처리합니다.</p></div><div class="actions"><select class="select-sm" data-change="setParam" data-key="month">' + months.map(function (m) { return '<option' + (m === month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><button class="btn primary" data-act="invCreate" data-month="' + month + '">' + I.plus + ' 청구서 생성</button></div></div>';
       var inv = s.invoices.filter(function (i) { return i.month === month; });
       var sum = function (f) { return inv.filter(f).reduce(function (a, i) { return a + i.total; }, 0); };
       var billed = sum(function () { return true; }), paid = sum(function (i) { return i.status === '납부 완료'; }), unpaid = sum(function (i) { return i.status === '미납'; });
@@ -151,7 +151,7 @@
     title: '직원 관리',
     render: function (p) {
       var tab = p.tab || 'list';
-      return '<div class="page-head"><div><h1>직원 관리 ' + UI.plusTag() + '</h1><p>강사·직원 등록과 권한, 휴대폰 뒤 4자리 출퇴근 기록, 급여 계산까지.</p></div><div class="actions"><button class="btn primary" data-act="staffNew">' + I.plus + ' 직원 등록</button></div></div>' +
+      return '<div class="page-head"><div><h1>직원 관리</h1><p>강사·직원 등록과 권한, 휴대폰 뒤 4자리 출퇴근 기록, 급여 계산까지.</p></div><div class="actions"><button class="btn primary" data-act="staffNew">' + I.plus + ' 직원 등록</button></div></div>' +
         UI.tabs([['list', '직원 목록'], ['attend', '근태 관리'], ['pay', '급여 관리']], tab, 'staffTab') +
         (tab === 'list' ? staffList() : tab === 'attend' ? staffAttend() : staffPay(p.month || st().today.slice(0, 7)));
     }
@@ -235,9 +235,9 @@
   P.settings = {
     title: '설정',
     render: function (p) {
-      var tab = p.tab || 'info', a = st().academy;
-      var html = '<div class="page-head"><div><h1>설정</h1><p>학원 정보, 알림 채널, 에티켓 시간, 학원 홍보 페이지, 요금제와 메뉴를 관리합니다.</p></div></div>' +
-        UI.tabs([['info', '학원 정보'], ['notify', '알림·에티켓'], ['promo', '학원 홍보 페이지'], ['plan', '요금제·메뉴'], ['data', '데모 데이터']], tab, 'setTab');
+      var tab = p.tab === 'plan' ? 'menu' : (p.tab || 'info'), a = st().academy;
+      var html = '<div class="page-head"><div><h1>설정</h1><p>학원 정보, 알림 채널, 에티켓 시간, 학원 홍보 페이지, 메뉴 표시를 관리합니다.</p></div></div>' +
+        UI.tabs([['info', '학원 정보'], ['notify', '알림·에티켓'], ['promo', '학원 홍보 페이지'], ['menu', '메뉴 표시'], ['data', '데모 데이터']], tab, 'setTab');
       if (tab === 'info') {
         html += '<div class="card card-pad" style="max-width:760px"><div class="form-grid">' +
           fld('학원명', 'name', a.name) + fld('원장', 'owner', a.owner) + fld('대표 전화', 'phone', a.phone) + fld('운영 시간', 'hours', a.hours) + '</div>' + fld('주소', 'address', a.address) +
@@ -258,10 +258,8 @@
           '<div class="photos mt"><div class="photo">강의실</div><div class="photo">자습실</div><div class="photo">상담실</div></div>' +
           '<div class="row mt"><span class="spacer"></span><label class="check">학원 검색에 노출 <label class="switch" style="margin-left:6px"><input type="checkbox" data-change="promoShow"' + (a.showInSearch ? ' checked' : '') + '><span></span></label></label></div></div></div>' +
           '<div class="card"><div class="card-head"><h3>학부모 상담 문의</h3></div><div class="card-body"><ul class="list">' + st().inquiries.map(function (q) { return '<li style="align-items:flex-start"><div class="grow"><b>' + U.esc(q.name) + '</b> <span class="muted small">' + q.at + ' · ' + q.phone + '</span><div>' + U.esc(q.text) + '</div></div>' + (q.done ? U.badge('처리 완료') : '<button class="btn sm soft" data-act="inqDone" data-id="' + q.id + '">처리</button>') + '</li>'; }).join('') + '</ul></div></div></div>';
-      } else if (tab === 'plan') {
-        html += '<div class="grid g2"><div class="card card-pad"><h3>요금제 (데모 전환)</h3><p class="muted small">PLUS 표시가 붙은 기능은 랠리즈에서 유료 plus 요금제 기능입니다. basic으로 바꾸면 메뉴에 PLUS 표시가 나타납니다(기능은 데모로 계속 열람 가능).</p>' +
-          ['basic', 'plus'].map(function (k) { return '<label class="setting-row" style="cursor:pointer"><input type="radio" name="plan" value="' + k + '" data-change="planSet"' + (a.plan === k ? ' checked' : '') + '><span class="desc"><b>' + (k === 'basic' ? 'basic (무료형)' : 'plus (유료형)') + '</b><span>' + (k === 'basic' ? '출결, 과제·성적, 공지·피드, 채팅, 앱 푸시' : 'basic + 경영 대시보드, 근태·급여, 청구서 자동화, 미납 문자, 알림톡, AI 비서') + '</span></span></label>'; }).join('') + '</div>' +
-          '<div class="card card-pad"><h3>메뉴 표시</h3><div class="setting-row"><div class="desc"><b>수납(수강료) 메뉴 숨기기</b><span>수납 기능을 쓰지 않는 학원이면 켜 두세요. 대시보드와 수강생 목록의 수납 정보도 숨겨집니다.</span></div><label class="switch"><input type="checkbox" data-change="hideBilling"' + (a.hideBilling ? ' checked' : '') + '><span></span></label></div></div></div>';
+      } else if (tab === 'menu') {
+        html += '<div class="card card-pad" style="max-width:760px"><h3>메뉴 표시</h3><div class="setting-row"><div class="desc"><b>수납(수강료) 메뉴 숨기기</b><span>수납 기능을 쓰지 않는 학원이면 켜 두세요. 대시보드와 수강생 목록의 수납 정보도 숨겨집니다.</span></div><label class="switch"><input type="checkbox" data-change="hideBilling"' + (a.hideBilling ? ' checked' : '') + '><span></span></label></div></div>';
       } else {
         html += '<div class="card card-pad" style="max-width:760px"><h3>데모 데이터</h3><p>모든 데이터는 이 브라우저의 저장소(localStorage)에만 저장됩니다. 서버로 전송되지 않습니다.</p><p class="muted small">기준일은 ' + U.fmtDate(st().today) + '로 고정되어 있습니다. 원생 ' + st().students.length + '명, 반 ' + st().classes.length + '개, 출결 ' + Object.keys(st().attendance).length + '일, 과제 ' + st().assignments.length + '건, 시험 ' + st().exams.length + '회, 청구서 ' + st().invoices.length + '건.</p><div class="row"><button class="btn danger" data-act="resetData">처음 상태로 초기화</button><button class="btn" data-act="exportJson">' + I.download + ' 전체 데이터 JSON 내보내기</button></div></div>';
       }
@@ -275,7 +273,6 @@
   A.etiSet = function (el) { var e = st().academy.etiquette; e[el.dataset.f] = el.dataset.f === 'enabled' ? el.checked : el.value; S.save(); UI.toast('에티켓 시간을 저장했습니다.', 'ok'); };
   A.promoShow = function (el) { st().academy.showInSearch = el.checked; S.save(); UI.toast('저장했습니다.', 'ok'); };
   A.inqDone = function (el) { U.byId(st().inquiries, el.dataset.id).done = true; C.refresh(); };
-  A.planSet = function (el) { st().academy.plan = el.value; S.save(); C.buildNav(); C.Router.render(); UI.toast(el.value + ' 요금제로 전환했습니다.', 'ok'); };
   A.hideBilling = function (el) { st().academy.hideBilling = el.checked; S.save(); C.buildNav(); C.Router.render(); };
   A.resetData = function () { UI.confirm('변경한 내용을 모두 지우고 처음 예시 데이터로 되돌립니다.', function () { S.reset(); C.buildNav(); C.Router.go('dashboard'); UI.toast('초기화했습니다.', 'ok'); }, '초기화'); };
   A.exportJson = function () { U.download('eie-yeongjong-demo-data.json', JSON.stringify(st(), null, 2), 'application/json'); };

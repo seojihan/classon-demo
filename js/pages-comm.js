@@ -85,7 +85,7 @@
   A.noticeNew = function () {
     var s = st();
     UI.modal({ title: '학원 공지 작성', size: 'lg',
-      body: '<div class="card card-pad" style="background:#fdf8f9;border-color:#f9e9eb;margin-bottom:16px"><div class="row"><b>' + I.sparkle + ' AI 비서로 초안 쓰기</b> ' + UI.plusTag() + '</div><div class="row mt-s" style="flex-wrap:nowrap"><input class="input" id="aiKw" placeholder="키워드: 겨울방학 특강, 12/29 시작, 중1 수학, 신청 12/24까지"><select class="select-sm" id="aiTone"><option>정중</option><option>친근</option><option>간결</option></select><button class="btn primary" id="aiGo">초안 만들기</button></div><p class="muted small" style="margin:6px 0 0">데모에서는 미리 정한 문장 틀로 만듭니다. 실제로는 AI API를 연결합니다.</p></div>' +
+      body: '<div class="card card-pad" style="background:#fdf8f9;border-color:#f9e9eb;margin-bottom:16px"><div class="row"><b>' + I.sparkle + ' AI 비서로 초안 쓰기</b></div><div class="row mt-s" style="flex-wrap:nowrap"><input class="input" id="aiKw" placeholder="키워드: 겨울방학 특강, 12/29 시작, 중1 수학, 신청 12/24까지"><select class="select-sm" id="aiTone"><option>정중</option><option>친근</option><option>간결</option></select><button class="btn primary" id="aiGo">초안 만들기</button></div><p class="muted small" style="margin:6px 0 0">데모에서는 미리 정한 문장 틀로 만듭니다. 실제로는 AI API를 연결합니다.</p></div>' +
         '<div class="field"><label>템플릿</label><select class="input" id="tpl"><option value="">직접 작성</option><option value="휴강">휴강 안내</option><option value="시험">시험 범위 안내</option><option value="특강">특강 모집</option><option value="수강료">수강료 납부 안내</option></select></div>' +
         '<div class="field"><label>대상</label><div><label class="check"><input type="checkbox" name="target" data-multi="1" value="all" checked>학원 전체</label>' + s.classes.map(function (c) { return '<label class="check"><input type="checkbox" name="target" data-multi="1" value="' + c.id + '">' + U.esc(c.name) + '</label>'; }).join('') + '</div></div>' +
         '<div class="field"><label>제목</label><input class="input" name="title" id="ntTitle"></div><div class="field"><label>내용</label><textarea class="input" name="body" id="ntBody" style="min-height:160px"></textarea></div>' +
@@ -224,7 +224,7 @@
     title: '메시지 발송',
     render: function (p) {
       var tab = p.tab || 'compose';
-      return '<div class="page-head"><div><h1>메시지 발송 ' + UI.plusTag() + '</h1><p>학생·보호자 정보로 카카오 알림톡과 문자를 한 번에 보냅니다. 자동 발송(과제·출결·성적·청구서) 기록도 여기에 모입니다.</p></div></div>' +
+      return '<div class="page-head"><div><h1>메시지 발송</h1><p>학생·보호자 정보로 카카오 알림톡과 문자를 한 번에 보냅니다. 자동 발송(과제·출결·성적·청구서) 기록도 여기에 모입니다.</p></div></div>' +
         UI.tabs([['compose', '보내기'], ['log', '발송 내역'], ['templates', '알림톡 템플릿']], tab, 'msgTab') +
         (tab === 'compose' ? compose() : tab === 'log' ? log() : templates());
     },

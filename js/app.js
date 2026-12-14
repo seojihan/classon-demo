@@ -18,7 +18,7 @@
     chev: ic('<path d="m9 6 6 6-6 6"/>')
   };
 
-  // 메뉴 구성. 항목: [라벨, 페이지, 파라미터, PLUS 여부]
+  // 메뉴 구성. 항목: [라벨, 페이지, 파라미터]
   // 시안의 순서(홈 · 성적 관리 · 학생 관리 · 수업 관리 · 통계 분석 · 설정)를 따르고,
   // 기존 기능(소통, 학원 운영)은 메뉴 묶음을 더해 모두 그대로 둡니다.
   var NAV = [
@@ -26,10 +26,10 @@
     { key: 'grade', label: '성적 관리', icon: 'grade', items: [['성적 조회·입력', 'grades', { tab: 'table' }], ['학생별 누적 성적', 'grades', { tab: 'history' }], ['성적표 관리', 'grades', { tab: 'card' }], ['과제 관리', 'learning', { tab: 'hw' }], ['학습 리포트', 'learning', { tab: 'report' }]] },
     { key: 'student', label: '학생 관리', icon: 'stu', items: [['원생 목록', 'students'], ['출석 현황', 'attendance', { tab: 'status' }], ['출석부 체크', 'attendance', { tab: 'check' }], ['출석 알림 설정', 'attendance', { tab: 'notify' }], ['데스크 출석 화면', 'desk'], ['학부모 앱 미리보기', 'parent']] },
     { key: 'class', label: '수업 관리', icon: 'cls', items: [['반·수업 일정', 'classes'], ['자료실', 'materials'], ['LIVE 화상강의', 'live']] },
-    { key: 'comm', label: '소통', icon: 'comm', items: [['공지·피드', 'notices'], ['채팅', 'chat'], ['메시지 발송', 'messages', null, true]] },
-    { key: 'stats', label: '통계 분석', icon: 'stats', items: [['운영 현황', 'stats', null, true], ['출석 통계', 'attendance', { tab: 'stats' }], ['성적 통계', 'grades', { tab: 'stats' }]] },
-    { key: 'admin', label: '학원 운영', icon: 'admin', items: [['학원 정보', 'settings', { tab: 'info' }], ['홍보 페이지·상담 문의', 'settings', { tab: 'promo' }], ['수강료 관리', 'billing', null, true], ['직원 관리', 'staff', null, true]] },
-    { label: '설정', page: 'settings', params: { tab: 'notify' }, icon: 'gear', tabs: ['notify', 'plan', 'data'] }
+    { key: 'comm', label: '소통', icon: 'comm', items: [['공지·피드', 'notices'], ['채팅', 'chat'], ['메시지 발송', 'messages']] },
+    { key: 'stats', label: '통계 분석', icon: 'stats', items: [['운영 현황', 'stats'], ['출석 통계', 'attendance', { tab: 'stats' }], ['성적 통계', 'grades', { tab: 'stats' }]] },
+    { key: 'admin', label: '학원 운영', icon: 'admin', items: [['학원 정보', 'settings', { tab: 'info' }], ['홍보 페이지·상담 문의', 'settings', { tab: 'promo' }], ['수강료 관리', 'billing'], ['직원 관리', 'staff']] },
+    { label: '설정', page: 'settings', params: { tab: 'notify' }, icon: 'gear', tabs: ['notify', 'menu', 'plan', 'data'] }
   ];
   var DEFAULT_TAB = { settings: 'info', learning: 'hw', attendance: 'status', grades: 'table' };
   var open = {};
@@ -75,9 +75,8 @@
       html += '<div class="nav-group' + (isOpen ? ' open' : '') + (has ? ' has-active' : '') + '">' +
         '<button class="nav-item nav-toggle" data-act="navToggle" data-key="' + g.key + '" aria-expanded="' + isOpen + '">' + NI[g.icon] + '<span>' + g.label + '</span>' + badge + '<i class="chev">' + NI.chev + '</i></button>' +
         '<div class="nav-sub">' + items.map(function (it) {
-          var plus = it[3] && s.academy.plan !== 'plus' ? '<span class="plus-tag">PLUS</span>' : '';
           var unread = it[1] === 'chat' && unreadAll ? '<span class="unread">' + unreadAll + '</span>' : '';
-          return '<a class="' + (isActive(it[1], it[2]) ? 'active' : '') + '" href="' + href(it[1], it[2]) + '">' + it[0] + plus + unread + '</a>';
+          return '<a class="' + (isActive(it[1], it[2]) ? 'active' : '') + '" href="' + href(it[1], it[2]) + '">' + it[0] + unread + '</a>';
         }).join('') + '</div></div>';
     });
     document.getElementById('nav').innerHTML = html;

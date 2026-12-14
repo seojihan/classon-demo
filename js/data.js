@@ -45,7 +45,6 @@
       inviteCode: 'CLASSON',
       showInSearch: true,
       etiquette: { enabled: true, start: '22:00', end: '08:00' },
-      plan: 'plus',
       hideBilling: false,
       notify: {
         attendance: { app: true, kakao: true, sms: false },

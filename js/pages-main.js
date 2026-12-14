@@ -395,14 +395,14 @@
   }
 
   /* =========================================================
-   * 통계 분석 · 운영 현황 (기존 홈의 '운영 현황 PLUS'를 옮겨 온 화면)
+   * 통계 분석 · 운영 현황 (기존 홈의 '운영 현황'을 옮겨 온 화면)
    * ========================================================= */
   P.stats = {
     title: '운영 현황',
     render: function () {
       var s = st(), today = s.today, month = Calc.month(), active = U.active();
       var unpaidList = s.invoices.filter(function (i) { return i.month === month && i.status === '미납'; });
-      var html = '<div class="page-head"><div><h1>운영 현황 ' + UI.plusTag() + '</h1><p>데이터를 따로 가공하지 않고 학원 현황을 한눈에 확인합니다. 출석·성적 통계는 왼쪽 메뉴의 통계 분석에서 이어서 볼 수 있습니다.</p></div>' +
+      var html = '<div class="page-head"><div><h1>운영 현황</h1><p>데이터를 따로 가공하지 않고 학원 현황을 한눈에 확인합니다. 출석·성적 통계는 왼쪽 메뉴의 통계 분석에서 이어서 볼 수 있습니다.</p></div>' +
         '<div class="actions"><button class="btn" data-act="go" data-page="attendance" data-p_tab="stats">출석 통계</button><button class="btn" data-act="go" data-page="grades" data-p_tab="stats">성적 통계</button></div></div>';
       // 운영 현황 (경영 대시보드)
       var dates = Calc.attDates().slice(-7);
@@ -903,8 +903,8 @@
     var tpl = U.byId(st().templates, 'tp2');
     return '<div class="grid g2"><div class="card card-pad"><h3 style="margin-bottom:8px">출결 알림 채널</h3>' +
       sw('attendance', 'app', '앱 푸시 알림 (무료)', '앱에 가입·연결된 학생과 보호자에게 즉시 발송', n.app) +
-      sw('attendance', 'kakao', '카카오 알림톡 ' + UI.plusTag(), '앱이 없어도 보호자 카카오톡으로 발송 (건당 비용 발생)', n.kakao) +
-      sw('attendance', 'sms', '문자(SMS) ' + UI.plusTag(), '카카오톡 미사용 보호자 대비', n.sms) +
+      sw('attendance', 'kakao', '카카오 알림톡', '앱이 없어도 보호자 카카오톡으로 발송 (건당 비용 발생)', n.kakao) +
+      sw('attendance', 'sms', '문자(SMS)', '카카오톡 미사용 보호자 대비', n.sms) +
       '<h3 style="margin:18px 0 8px">데스크 출석</h3>' +
       '<div class="setting-row"><div class="desc"><b>Access Key</b><span>태블릿·휴대폰에 데스크 출석 화면을 열고 이 키를 입력하면 연동됩니다.</span></div><code style="background:#faf3f4;padding:6px 10px;border-radius:8px;font-weight:700">' + a.deskAccessKey + '</code></div>' +
       '<div class="setting-row"><div class="desc"><b>출석 번호</b><span>학생 휴대폰 번호 뒤 4자리 (없으면 보호자 번호). 번호가 같은 형제는 이름을 골라 출석합니다.</span></div><button class="btn" data-act="go" data-page="desk">화면 열기</button></div></div>' +

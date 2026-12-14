@@ -178,7 +178,6 @@
     stat: function (icon, label, value, sub, tone) {
       return '<div class="stat card"><div class="stat-icon tone-' + (tone || 'indigo') + '">' + icon + '</div><div><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div><div class="stat-sub">' + (sub || '') + '</div></div></div>';
     },
-    plusTag: function () { return Store.state.academy.plan === 'plus' ? '' : '<span class="plus-tag">PLUS</span>'; },
     kakaoPreview: function (title, body, button) {
       return '<div class="kakao"><div class="kakao-head"><span class="kakao-logo">talk</span> 알림톡 · ' + U.esc(Store.state.academy.name) + '</div>' +
         '<div class="kakao-bubble"><div class="kakao-title">' + U.esc(title) + '</div><div class="kakao-text">' + U.esc(body).replace(/\n/g, '<br>') + '</div>' +
