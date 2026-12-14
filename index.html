@@ -4,43 +4,49 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>클래스온 · 학원 관리 데모</title>
-  <meta name="claude:search" content="학원 관리 서비스 클래스온의 화면 구성 데모입니다. 원생, 반, 출결, 과제, 성적표, 공지, 알림톡 발송, 직원, 설정 화면을 예시 데이터로 눌러 볼 수 있습니다. 남색 사이드바와 보라색 카드의 관리자 대시보드 형태이며, 학부모 앱 미리보기도 들어 있습니다.">
+  <meta name="claude:search" content="학원 관리 서비스 클래스온의 화면 구성 데모입니다. 원생, 반, 출결, 과제, 성적표, 공지, 알림톡 발송, 직원, 설정 화면을 예시 데이터로 눌러 볼 수 있습니다. 흰 사이드바와 보라색 강조색의 관리자 대시보드 형태이며, 학부모 앱 미리보기도 들어 있습니다.">
   <meta name="description" content="학원 관리 서비스 클래스온 화면 구성 데모 (서버 없이 예시 데이터로 동작)">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b5ce6'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237a2ff2'/%3E%3Ctext x='16' y='22' font-size='18' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'%3EC%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <button class="icon-btn ghost menu-btn" data-act="toggleNav" aria-label="메뉴 열고 닫기">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="#/dashboard"><span class="brand-mark">C</span><span>클래스온</span><small>Admin</small></a>
+    <span class="demo-chip">데모 · 예시 데이터 (기준일 2026.12.14)</span>
+    <div class="search">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#9a9aae"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="q" placeholder="학생 이름을 검색해보세요" autocomplete="off" aria-label="학생 검색">
+      <div class="search-results" id="qres"></div>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn ghost" data-act="go" data-page="chat" aria-label="채팅">
+        <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.5 3.4 6L4.6 21l4.3-2.4c1 .3 2 .4 3.1.4 5.5 0 10-3.6 10-8s-4.5-8-10-8zM7.5 12.3a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6zm4.5 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg><span class="dot hide" id="chatDot"></span>
+      </button>
+      <button class="icon-btn ghost" data-act="bell" aria-label="알림">
+        <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5v4.4L3.6 16.6c-.4.7.1 1.4.9 1.4h15c.8 0 1.3-.7.9-1.4l-1.9-3.2V9A6.5 6.5 0 0 0 12 2.5zM9.5 19.5a2.5 2.5 0 0 0 5 0z"/></svg><span class="dot"></span>
+      </button>
+      <label class="me"><span id="meAvatar"></span><select id="meSel" aria-label="사용자 전환"></select></label>
+    </div>
+  </header>
+
   <div class="app">
     <aside class="sidebar" aria-label="주 메뉴">
-      <div class="brand"><span class="brand-mark">C</span>클래스온</div>
       <nav class="nav" id="nav"></nav>
       <div class="side-foot">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
-        <div><span id="acadName"></span><b>고객센터 1588-1234</b></div>
+        <a class="set-btn" href="#/settings?tab=notify" data-page="settings">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          설정
+        </a>
+        <div class="help"><span id="acadName"></span> · 고객센터 1588-1234</div>
       </div>
     </aside>
-
-    <div class="main">
-      <header class="topbar">
-        <button class="icon-btn menu-btn" data-act="toggleNav" aria-label="메뉴 열기">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
-        <div class="search">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#9095ab"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input id="q" placeholder="학생 이름을 검색해보세요" autocomplete="off" aria-label="학생 검색">
-          <div class="search-results" id="qres"></div>
-        </div>
-        <div class="top-right">
-          <span class="demo-chip">데모 · 예시 데이터 (기준일 2026.12.14)</span>
-          <button class="icon-btn" data-act="bell" aria-label="알림">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dot"></span>
-          </button>
-          <label class="me"><span id="meAvatar"></span><select id="meSel" aria-label="사용자 전환"></select></label>
-        </div>
-      </header>
-      <main class="view" id="view"></main>
-    </div>
+    <main class="view" id="view"></main>
   </div>
   <div id="toasts" aria-live="polite"></div>
 

@@ -73,7 +73,7 @@
 
     /* ---------- 클래스 ---------- */
     var classes = [
-      { id: 'c1', name: '1학년 A반', subject: '수학', kind: '맞춤', type: '기간반', teacherId: 'st2', days: ['월', '화', '수', '목', '금'], time: '16:00 ~ 18:00', fee: 320000, color: '#5b5ce6', room: '301호', desc: '중1 내신 + 선행 수학', size: 30 },
+      { id: 'c1', name: '1학년 A반', subject: '수학', kind: '맞춤', type: '기간반', teacherId: 'st2', days: ['월', '화', '수', '목', '금'], time: '16:00 ~ 18:00', fee: 320000, color: '#7a2ff2', room: '301호', desc: '중1 내신 + 선행 수학', size: 30 },
       { id: 'c2', name: '1학년 B반', subject: '영어', kind: '맞춤', type: '기간반', teacherId: 'st3', days: ['월', '화', '수', '목', '금'], time: '18:00 ~ 20:00', fee: 300000, color: '#22b07d', room: '302호', desc: '중1 영어 문법·독해', size: 32 },
       { id: 'c3', name: '2학년 A반', subject: '국어', kind: '맞춤', type: '기간반', teacherId: 'st4', days: ['월', '화', '수', '목', '금'], time: '17:00 ~ 19:00', fee: 300000, color: '#f59f3a', room: '303호', desc: '중2 국어 내신 대비', size: 20 },
       { id: 'c4', name: '3학년 심화반', subject: '수학', kind: '맞춤', type: '기간반', teacherId: 'st2', days: ['월', '화', '수', '목', '금'], time: '19:00 ~ 22:00', fee: 380000, color: '#e5484d', room: '301호', desc: '중3 고등 선행 심화', size: 18 },

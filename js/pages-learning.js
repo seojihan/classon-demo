@@ -316,7 +316,7 @@
 
   function gradeStats(exam, cid) {
     var list = examRows(exam, cid), Cc = Calc();
-    var subBars = exam.subjects.map(function (k, i) { return { label: k, value: U.round1(U.avg(list.map(function (x) { return +exam.scores[x.id][k] || 0; }))), color: ['#5b5ce6', '#22b07d', '#f59f3a', '#0ea5e9'][i % 4] }; });
+    var subBars = exam.subjects.map(function (k, i) { return { label: k, value: U.round1(U.avg(list.map(function (x) { return +exam.scores[x.id][k] || 0; }))), color: ['#7a2ff2', '#22b07d', '#f59f3a', '#0ea5e9'][i % 4] }; });
     var bins = [['60 미만', 0, 60], ['60~69', 60, 70], ['70~79', 70, 80], ['80~89', 80, 90], ['90~100', 90, 101]];
     var dist = bins.map(function (b) { return { label: b[0], value: list.filter(function (x) { var v = Cc.examAvg(exam, x.id); return v >= b[1] && v < b[2]; }).length, color: '#8b8cf0' }; });
     var exams = st().exams.filter(function (e) { return !e.adminOnly; }).sort(function (a, b) { return a.date > b.date ? 1 : -1; });
@@ -337,7 +337,7 @@
       '<table class="tbl"><thead><tr><th>과목</th><th class="num">내 점수</th><th class="num">반 평균</th><th class="num">차이</th><th style="width:40%">비교</th></tr></thead><tbody>' +
       exam.subjects.map(function (k) {
         var my = row[k], av = U.round1(U.avg(list.map(function (y) { return +exam.scores[y.id][k] || 0; }))), df = U.round1(my - av);
-        return '<tr><td><b>' + k + '</b></td><td class="num"><span class="score-pill" style="background:#eef0ff;color:var(--primary)">' + my + '</span></td><td class="num">' + av + '</td><td class="num ' + (df >= 0 ? 'score-hi' : 'score-lo') + '">' + (df >= 0 ? '+' : '') + df + '</td><td>' + Chart.hbar(my, 100) + '<div style="height:4px"></div>' + Chart.hbar(av, 100, '#c7c9f5') + '</td></tr>';
+        return '<tr><td><b>' + k + '</b></td><td class="num"><span class="score-pill" style="background:#f3ecff;color:var(--primary)">' + my + '</span></td><td class="num">' + av + '</td><td class="num ' + (df >= 0 ? 'score-hi' : 'score-lo') + '">' + (df >= 0 ? '+' : '') + df + '</td><td>' + Chart.hbar(my, 100) + '<div style="height:4px"></div>' + Chart.hbar(av, 100, '#c7c9f5') + '</td></tr>';
       }).join('') + '</tbody><tfoot><tr><td>평균</td><td class="num">' + Cc.examAvg(exam, sid) + '</td><td class="num">' + Cc.examOverall(exam, 'all') + '</td><td></td><td>석차 ' + rk[sid] + ' / ' + list.length + '</td></tr></tfoot></table>' +
       (exams.length > 1 ? '<h4 class="mt">평균 점수 추이</h4>' + Chart.line(exams.map(function (e) { return { label: e.name.replace(' 월말평가', '').replace('12월 기말 대비 모의평가', '12월 모의') }; }), { series: [{ color: 'var(--primary)', values: exams.map(function (e) { return Cc.examAvg(e, sid); }) }, { color: '#c7c9f5', values: exams.map(function (e) { return Cc.examOverall(e, 'all'); }) }], min: 50, ticks: [50, 75, 100], h: 170 }) + '<div class="legend"><span><i style="background:var(--primary)"></i>' + U.esc(x.name) + '</span><span><i style="background:#c7c9f5"></i>전체 평균</span></div>' : '') +
       '<h4 class="mt">선생님 코멘트</h4><p>' + U.esc(exam.comments[sid] || '꾸준히 잘 하고 있습니다. 다음 시험도 함께 준비해요.') + '</p></div>';
